@@ -9,6 +9,10 @@ use debugging;
 dummyevalprof(c:Code):Expr := nullE;
 export evalprofpointer := dummyevalprof;
 
+-- value not defined until interp.dd
+dummyvalue(e:Expr):Expr := nullE;
+export valuepointer := dummyvalue;
+
 export globalAssignmentHooks := newHashTableWithHash(mutableHashTableClass,nothingClass);
 setupconst("globalAssignmentHooks",Expr(globalAssignmentHooks));
 export threadLocal evalSequenceHadError := false;
@@ -35,6 +39,8 @@ export nextS := setupvar("next", nullE);
 export applyIteratorS := setupvar("applyIterator", nullE);
 export joinIteratorsS := setupvar("joinIterators", nullE);
 export pairsIteratorS := setupvar("pairsIterator", nullE);
+
+toStringS := setupvar("toString", nullE);
 
 eval(c:Code):Expr;
 applyEE(f:Expr,e:Expr):Expr;
@@ -1397,6 +1403,30 @@ handleError(c:Code,e:Expr):Expr := (
 	       e))
      else e);
 
+-- TODO:
+-- why do errors have dummy position?
+-- escape curly braces, {{ ... }} -> literal { ... }
+-- handle lists inside curly braces?
+export evalfstring(s:string):Expr := (
+    i := 0;
+    while i < length(s) && s.i != char(123) do i = i + 1; -- 123 = '{'
+    if i == length(s) then return toExpr(s);
+    j := i + 1;
+    while j < length(s) && s.j != char(125) do j = j + 1; -- 125 = '}'
+    if j == length(s) then return buildErrorPacket("expected '}'");
+    val := valuepointer(toExpr(substr(s, i + 1, j - i - 1)));
+    when val is Error do return val else nothing;
+    fstr := applyEE(lookup(Class(val), getGlobalVariable(toStringS)), val);
+    when fstr
+    is Error do fstr
+    is r:stringCell do (
+	rest := evalfstring(substr(s, j + 1));
+	when rest
+	is Error do rest
+	is q:stringCell do toExpr(substr(s, 0, i) + r.v + q.v)
+	else buildErrorPacket("end of f-string did not evaluate to a string"))
+    else buildErrorPacket("toString did not return a string"));
+
 export eval(c:Code):Expr := (
     if profiling -- see evalprof in profiling.dd
     then Ccode(Expr, "evaluate_evalprofpointer(", c, ")")
@@ -1519,7 +1549,8 @@ export evalraw(c:Code):Expr := (
 	  is nullCode do return nullE
 	  is v:realCode do return Expr(RRcell(v.x))
 	  is v:integerCode do return Expr(ZZcell(v.x))
-	  is v:stringCode do return Expr(stringCell(v.x))
+	  is v:stringCode do return (
+	      if v.format then evalfstring(v.x)  else toExpr(v.x))
      	  is v:Error do Expr(v)
 	  is v:semiCode do (
 	       w := v.w;

@@ -15,7 +15,6 @@ if class RawMutableMatrix =!= Type then error "where is RawMutableMatrix?"
 assert'( class between === Symbol )
 between = (m, v) -> mingle(v, (#v - 1):m)
 
-assert'( class toString === Symbol )
 toString = x -> (
     if hasAttribute(x, ReverseDictionary) then simpleToString getAttribute(x, ReverseDictionary) else
     if class x === Net then concatenate between("\n", unstack x) else simpleToString x)

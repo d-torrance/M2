@@ -112,9 +112,13 @@ convertTokenReference(token:Token):Code := (
     wrd := token.word;
     var := token.entry;
     pos := token.position;
-    if wrd.typecode == TCint    then Code(integerCode(parseInt(wrd.name),   pos)) else
-    if wrd.typecode == TCstring then Code(stringCode(parseString(wrd.name), pos)) else
-    if wrd.typecode == TCRR
+    if wrd.typecode == TCint
+    then Code(integerCode(parseInt(wrd.name),          pos))
+    else if wrd.typecode == TCstring
+    then Code(stringCode(parseString(wrd.name), false, pos))
+    else if wrd.typecode == TCfstring
+    then Code(stringCode(parseString(wrd.name), true,  pos))
+    else if wrd.typecode == TCRR
     then (
 	when parseRR(wrd.name)
 	is y:RR do Code(realCode(y, pos))

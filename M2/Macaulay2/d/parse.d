@@ -63,6 +63,7 @@ export TCid := 1;			-- identifiers and operators
 export TCint := 2;
 export TCRR := 3;
 export TCstring := 4;
+export TCfstring := 5;
 export Word := {		-- a word, one for each name made by makeUniqueWord()
      name:string,		--   the string representing it in this language
      typecode:int,		--   TCid, TCint, TCRR, or TCstring
@@ -220,7 +221,7 @@ export evaluatedCode := {+ expr:Expr, position:Position};
 export nullCode := {+};
 export realCode := {+x:RR,position:Position};
 export integerCode := {+x:ZZ,position:Position};
-export stringCode := {+x:string,position:Position};
+export stringCode := {+x:string,format:bool,position:Position};
 export unaryCode := {+f:unop,rhs:Code,position:Position};
 export binaryCode := {+f:binop,lhs:Code,rhs:Code,position:Position};
 export adjacentCode := {+lhs:Code,rhs:Code,position:Position};

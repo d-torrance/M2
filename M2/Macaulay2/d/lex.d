@@ -160,6 +160,10 @@ getstring(o:PosFile):(null or Word) := (
      line := o.line;
      column := o.column;
      delimiter := getc(o);
+     typecode := TCstring;
+     if delimiter == int('f') then (
+	 delimiter = getc(o);
+	 typecode = TCfstring);
      escaped := false;
      tokenbuf << char(delimiter);
      hexcoming := 0;
@@ -220,7 +224,7 @@ getstring(o:PosFile):(null or Word) := (
 	  else if ch == int('\\') then escaped = true;
 	  );
      s := takestring(tokenbuf);
-     Word(s,TCstring,hash_t(0),parseWORD));
+     Word(s,typecode,hash_t(0),parseWORD));
 swline := ushort(0);
 swcolumn := ushort(0);
 skipwhite(file:PosFile):int := (
@@ -320,6 +324,14 @@ gettoken1(file:PosFile,sawNewline:bool):Token := (
 	       do tokenbuf << char(getc(file));
 	       return Token(makeUniqueWord(takestring(tokenbuf), parseWORD),
 		   newPosition(file, line, column), globalDictionary, dummySymbol, sawNewline))
+	  else if isquote(ch) || ch == int('f') && isquote(peek(file, 1)) then (
+	       when getstring(file)
+	       is null do (
+		    empty(tokenbuf);
+		    return errorToken
+		    )
+	       is word:Word do return Token(word,
+		   newPosition(file, line, column), globalDictionary, dummySymbol, sawNewline))
 	  else if isalpha(ch) then ( -- valid symbols are an alpha (letters, any unicode) followed by any number of alphanum (alpha, digit, dollar, prime)
 	       tokenbuf << char(getc(file));
 	       while isalnum(peek(file)) && !ismathoperator(peek2(file))
@@ -403,14 +415,6 @@ gettoken1(file:PosFile,sawNewline:bool):Token := (
 		   newPosition(file, line, column), globalDictionary, dummySymbol, sawNewline))
 	  else if ch == int('/') && peek(file,1) == int('/') && peek(file,2) == int('/') then (
 	       when getstringslashes(file)
-	       is null do (
-		    empty(tokenbuf);
-		    return errorToken
-		    )
-	       is word:Word do return Token(word,
-		   newPosition(file, line, column), globalDictionary, dummySymbol, sawNewline))
-	  else if isquote(ch) then (
-	       when getstring(file)
 	       is null do (
 		    empty(tokenbuf);
 		    return errorToken
