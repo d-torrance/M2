@@ -151,7 +151,7 @@ class ARingCCC : public SimpleARing<ARingCCC>
     return true;
   }
 
-  bool set_from_BigReal(ElementType& result, gmp_RR a) const
+  bool set_from_BigReal(ElementType& result, mpfr_srcptr a) const
   {
     mpfr_set(&result.re, a, MPFR_RNDN);
     mpfr_set_si(&result.im, 0, MPFR_RNDN);
@@ -495,8 +495,8 @@ class ARingCCC : public SimpleARing<ARingCCC>
   gmp_CC toBigComplex(const ElementType& a) const
   {
     gmp_CCmutable result = getmemstructtype(gmp_CCmutable);
-    result->re = getmemstructtype(gmp_RRmutable);
-    result->im = getmemstructtype(gmp_RRmutable);
+    result->re = getmemstructtype(mpfr_ptr);
+    result->im = getmemstructtype(mpfr_ptr);
     mpfr_init2(result->re, get_precision());
     mpfr_init2(result->im, get_precision());
     mpfr_set(result->re, &a.re, MPFR_RNDN);
@@ -528,7 +528,7 @@ class ARingCCC : public SimpleARing<ARingCCC>
   {
     mpfr_set(&c.im, &a, MPFR_RNDN);
   }
-  void set_from_BigReals(ElementType& result, gmp_RR re, gmp_RR im) const
+  void set_from_BigReals(ElementType& result, mpfr_srcptr re, mpfr_srcptr im) const
   {
     mpfr_set(&result.re, re, MPFR_RNDN);
     mpfr_set(&result.im, im, MPFR_RNDN);
@@ -539,12 +539,12 @@ class ARingCCC : public SimpleARing<ARingCCC>
     mRRR.set_from_double(result.im, im);
   }
 
-  void zeroize_tiny(gmp_RR epsilon, ElementType& a) const
+  void zeroize_tiny(mpfr_srcptr epsilon, ElementType& a) const
   {
     mRRR.zeroize_tiny(epsilon, a.re);
     mRRR.zeroize_tiny(epsilon, a.im);
   }
-  void increase_norm(gmp_RRmutable norm, const ElementType& a) const
+  void increase_norm(mpfr_ptr norm, const ElementType& a) const
   {
     ARingRRR::Element n(mRRR);
     abs(n, a);

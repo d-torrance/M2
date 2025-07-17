@@ -156,7 +156,7 @@ class ARingZZpFFPACK : public SimpleARing<ARingZZpFFPACK>
 
   bool set_from_mpq(ElementType &result, mpq_srcptr a) const;
 
-  bool set_from_BigReal(ElementType &result, gmp_RR a) const { return false; }
+  bool set_from_BigReal(ElementType &result, mpfr_srcptr a) const { return false; }
   ElementType computeGenerator() const;
 
   void set_var(ElementType &result, int v) const { result = getGenerator(); }

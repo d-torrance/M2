@@ -323,9 +323,9 @@ class Ring : public MutableEngineObject
   virtual bool from_rational(const mpq_srcptr q, ring_elem &result) const = 0;
 
   // The default version calls from_long(0) and returns false.
-  virtual bool from_BigReal(gmp_RR a, ring_elem &result) const;
+  virtual bool from_BigReal(mpfr_srcptr a, ring_elem &result) const;
   // The default version calls from_long(0) and returns false.
-  virtual bool from_Interval(gmp_RRi a, ring_elem &result) const;
+  virtual bool from_Interval(mpfi_srcptr a, ring_elem &result) const;
   // The default version calls from_long(0) and returns false.
   virtual bool from_BigComplex(gmp_CC z, ring_elem &result) const;
   // Returns false if this ring cannot coerce a double to an element in this
@@ -476,15 +476,15 @@ class Ring : public MutableEngineObject
   //////////////////////////////////////////
   virtual unsigned long get_precision()
       const;  // if the ring is not over RRR or CCC, returns 0.
-  virtual ring_elem zeroize_tiny(gmp_RR epsilon, const ring_elem f) const;
+  virtual ring_elem zeroize_tiny(mpfr_srcptr epsilon, const ring_elem f) const;
   // Default is to return f itself.
-  virtual void increase_maxnorm(gmp_RRmutable norm, const ring_elem f) const;
+  virtual void increase_maxnorm(mpfr_ptr norm, const ring_elem f) const;
   // If any real number appearing in f has larger absolute value than norm,
   // replace norm.
   // Default for rings not over RRR or CCC is to do nothing.
-  vec vec_zeroize_tiny(gmp_RR epsilon, const vec f) const;
+  vec vec_zeroize_tiny(mpfr_srcptr epsilon, const vec f) const;
   // Default is to return f itself.
-  void vec_increase_maxnorm(gmp_RRmutable norm, const vec f) const;
+  void vec_increase_maxnorm(mpfr_ptr norm, const vec f) const;
   // If any real number appearing in f has larger absolute value than norm,
   // replace norm.
   // Default for rings not over RRR or CCC is to do nothing.

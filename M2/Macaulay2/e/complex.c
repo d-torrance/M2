@@ -6,16 +6,16 @@
 
 void mpfc_init_set(gmp_CCmutable result, gmp_CCmutable a)
 {
-  result->re = getmemstructtype(gmp_RRmutable);
-  result->im = getmemstructtype(gmp_RRmutable);
+  result->re = getmemstructtype(mpfr_ptr);
+  result->im = getmemstructtype(mpfr_ptr);
   mpfr_init_set(result->re, a->re, MPFR_RNDN);
   mpfr_init_set(result->im, a->im, MPFR_RNDN);
 }
 
 void mpfc_init(gmp_CCmutable result, long precision)
 {
-  result->re = getmemstructtype(gmp_RRmutable);
-  result->im = getmemstructtype(gmp_RRmutable);
+  result->re = getmemstructtype(mpfr_ptr);
+  result->im = getmemstructtype(mpfr_ptr);
   mpfr_init2(result->re, precision);
   mpfr_init2(result->im, precision);
 }
@@ -221,7 +221,7 @@ void mpfc_conj(gmp_CCmutable result, gmp_CCmutable a)
   mpfr_set(result->re, a->re, MPFR_RNDN);
   mpfr_neg(result->im, a->im, MPFR_RNDN);
 }
-void mpfc_abs(gmp_RRmutable result, gmp_CCmutable c)
+void mpfc_abs(mpfr_ptr result, gmp_CCmutable c)
 {
   mpfr_t a, b;
 

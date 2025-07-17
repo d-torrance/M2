@@ -69,7 +69,7 @@ const RingElement *IM2_RingElement_from_BigComplex(const Ring *R, gmp_CC z)
   return nullptr;
 }
 
-const RingElement *IM2_RingElement_from_BigReal(const Ring *R, gmp_RR z)
+const RingElement *IM2_RingElement_from_BigReal(const Ring *R, mpfr_srcptr z)
 {
   ring_elem f;
   if (R->from_BigReal(z, f)) return RingElement::make_raw(R, f);
@@ -77,7 +77,7 @@ const RingElement *IM2_RingElement_from_BigReal(const Ring *R, gmp_RR z)
   return nullptr;
 }
 
-const RingElement *IM2_RingElement_from_Interval(const Ring *R, gmp_RRi z)
+const RingElement *IM2_RingElement_from_Interval(const Ring *R, mpfi_srcptr z)
 {
    ring_elem f;
    if (R->from_Interval(z, f)) return RingElement::make_raw(R, f);
@@ -121,23 +121,23 @@ gmp_QQorNull IM2_RingElement_to_rational(const RingElement *a)
   return a->get_value().get_mpq();
 }
 
-gmp_RRorNull IM2_RingElement_to_BigReal(const RingElement *a)
+mpfr_srcptr /* or null */  IM2_RingElement_to_BigReal(const RingElement *a)
 {
   const Ring *R = a->get_ring();
-  gmp_RRmutable result;
+  mpfr_ptr result;
   const M2::ConcreteRing<M2::ARingRRR> *R1;
 
   switch (R->ringID())
     {
       case M2::ring_RR:
-        result = getmemstructtype(gmp_RRmutable);
+        result = getmemstructtype(mpfr_ptr);
         mpfr_init2(result, 53);
         mpfr_set_d(result, a->get_value().get_double(), MPFR_RNDN);
         return moveTo_gmpRR(result);
       case M2::ring_RRR:
         R1 =
             dynamic_cast<const M2::ConcreteRing<M2::ARingRRR> *>(a->get_ring());
-        result = getmemstructtype(gmp_RRmutable);
+        result = getmemstructtype(mpfr_ptr);
         mpfr_init2(result, R1->get_precision());
         mpfr_set(result, a->get_value().get_mpfr(), MPFR_RNDN);
         return moveTo_gmpRR(result);
@@ -147,23 +147,23 @@ gmp_RRorNull IM2_RingElement_to_BigReal(const RingElement *a)
     }
 }
 
-gmp_RRiorNull IM2_RingElement_to_Interval(const RingElement *a)
+mpfi_srcptr /* or null */ IM2_RingElement_to_Interval(const RingElement *a)
 {
     const Ring *R = a->get_ring();
-    gmp_RRimutable result;
+    mpfi_ptr result;
     const M2::ConcreteRing<M2::ARingRRi> *R1;
           
     switch (R->ringID())
     {
        case M2::ring_RR:
-          result = getmemstructtype(gmp_RRimutable);
+          result = getmemstructtype(mpfi_ptr);
           mpfi_init2(result, 53);
           mpfi_set_d(result, a->get_value().get_double());
           return moveTo_gmpRRi(result);
        case M2::ring_RRi:
           R1 =
           dynamic_cast<const M2::ConcreteRing<M2::ARingRRi> *>(a->get_ring());
-          result = getmemstructtype(gmp_RRimutable);
+          result = getmemstructtype(mpfi_ptr);
           mpfi_init2(result, R1->get_precision());
           mpfi_set(result, a->get_value().get_mpfi());
           return moveTo_gmpRRi(result);

@@ -135,7 +135,7 @@ class ARingRRR : public SimpleARing<ARingRRR>
     mpfr_set_d(&result, a, MPFR_RNDN);
     return true;
   }
-  bool set_from_BigReal(ElementType &result, gmp_RR a) const
+  bool set_from_BigReal(ElementType &result, mpfr_srcptr a) const
   {
     mpfr_set(&result, a, MPFR_RNDN);
     return true;
@@ -251,11 +251,11 @@ class ARingRRR : public SimpleARing<ARingRRR>
       }
   }
 
-  void zeroize_tiny(gmp_RR epsilon, ElementType &a) const
+  void zeroize_tiny(mpfr_srcptr epsilon, ElementType &a) const
   {
     if (mpfr_cmpabs(&a, epsilon) < 0) set_zero(a);
   }
-  void increase_norm(gmp_RRmutable norm, const ElementType &a) const
+  void increase_norm(mpfr_ptr norm, const ElementType &a) const
   {
     if (mpfr_cmpabs(&a, norm) > 0)
       {

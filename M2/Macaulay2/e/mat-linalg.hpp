@@ -311,14 +311,14 @@ bool QR(const Mat& A, Mat2& Q, Mat3& R, bool return_QR)
 }
 
 template <typename T>
-void clean(gmp_RR epsilon, T& mat)
+void clean(mpfr_srcptr epsilon, T& mat)
 {
   throw exc::engine_error(
       "'clean' not implemented for this kind of matrix over this ring");
 }
 
 template <typename T>
-void increase_norm(gmp_RRmutable nm, const T& mat)
+void increase_norm(mpfr_ptr nm, const T& mat)
 {
   throw exc::engine_error(
       "'norm' not implemented for this kind of matrix over this ring");
@@ -1153,7 +1153,7 @@ inline bool QR(const DMatCC& A, DMatCC& Q, DMatCC& R, bool return_QR)
   return Lapack::QR(&A, &Q, &R, return_QR);
 }
 
-inline void clean(gmp_RR epsilon, DMatRR& mat)
+inline void clean(mpfr_srcptr epsilon, DMatRR& mat)
 {
   for (size_t r = 0; r < mat.numRows(); ++r)
     for (size_t c = 0; c < mat.numColumns(); ++c)
@@ -1162,7 +1162,7 @@ inline void clean(gmp_RR epsilon, DMatRR& mat)
       }
 }
 
-inline void increase_norm(gmp_RRmutable norm, const DMatRR& mat)
+inline void increase_norm(mpfr_ptr norm, const DMatRR& mat)
 {
   for (size_t r = 0; r < mat.numRows(); ++r)
     for (size_t c = 0; c < mat.numColumns(); ++c)
@@ -1242,7 +1242,7 @@ inline bool SVD(const DMatCC& A,
 #endif
 }
 
-inline void clean(gmp_RR epsilon, DMatCC& mat)
+inline void clean(mpfr_srcptr epsilon, DMatCC& mat)
 {
   for (size_t r = 0; r < mat.numRows(); ++r)
     for (size_t c = 0; c < mat.numColumns(); ++c)
@@ -1251,7 +1251,7 @@ inline void clean(gmp_RR epsilon, DMatCC& mat)
       }
 }
 
-inline void increase_norm(gmp_RRmutable norm, const DMatCC& mat)
+inline void increase_norm(mpfr_ptr norm, const DMatCC& mat)
 {
   for (size_t r = 0; r < mat.numRows(); ++r)
     for (size_t c = 0; c < mat.numColumns(); ++c)
@@ -1306,7 +1306,7 @@ inline bool SVD(const DMatRRR& A,
   return EigenM2::SVD(&A, &Sigma, &U, &Vt);
 }
 
-inline void clean(gmp_RR epsilon, DMatRRR& mat)
+inline void clean(mpfr_srcptr epsilon, DMatRRR& mat)
 {
   for (size_t r = 0; r < mat.numRows(); ++r)
     for (size_t c = 0; c < mat.numColumns(); ++c)
@@ -1315,7 +1315,7 @@ inline void clean(gmp_RR epsilon, DMatRRR& mat)
       }
 }
 
-inline void increase_norm(gmp_RRmutable norm, const DMatRRR& mat)
+inline void increase_norm(mpfr_ptr norm, const DMatRRR& mat)
 {
   for (size_t r = 0; r < mat.numRows(); ++r)
     for (size_t c = 0; c < mat.numColumns(); ++c)
@@ -1370,7 +1370,7 @@ inline bool SVD(const DMatCCC& A,
   return EigenM2::SVD(&A, &Sigma, &U, &Vt);
 }
 
-inline void clean(gmp_RR epsilon, DMatCCC& mat)
+inline void clean(mpfr_srcptr epsilon, DMatCCC& mat)
 {
   for (size_t r = 0; r < mat.numRows(); ++r)
     for (size_t c = 0; c < mat.numColumns(); ++c)
@@ -1379,7 +1379,7 @@ inline void clean(gmp_RR epsilon, DMatCCC& mat)
       }
 }
 
-inline void increase_norm(gmp_RRmutable norm, const DMatCCC& mat)
+inline void increase_norm(mpfr_ptr norm, const DMatCCC& mat)
 {
   for (size_t r = 0; r < mat.numRows(); ++r)
     for (size_t c = 0; c < mat.numColumns(); ++c)

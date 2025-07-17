@@ -142,7 +142,7 @@ void dstash()
   emit(o.str());
 }
 
-void dRRR(gmp_RR a)
+void dRRR(mpfr_srcptr a)
 {
   buffer o;
   o << M2_tocharstar((*gmp_tostringRRpointer)(a)) << newline;

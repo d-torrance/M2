@@ -713,8 +713,8 @@ class MutableMat : public MutableMatrix
   virtual MutableMatrix /* or null */* mult(const MutableMatrix* B) const;
 
   // Special routines for approximate fields
-  virtual void clean(gmp_RR epsilon);  // modifies 'this'
-  virtual gmp_RRorNull norm() const;
+  virtual void clean(mpfr_srcptr epsilon);  // modifies 'this'
+  virtual mpfr_srcptr /* or null */ norm() const;
 
   virtual M2SLEvaluator* createSLEvaluator(
       M2SLProgram* P,

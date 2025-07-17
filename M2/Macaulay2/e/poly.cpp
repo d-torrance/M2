@@ -235,7 +235,7 @@ bool PolyRing::from_BigComplex(gmp_CC z, ring_elem &result) const
   return true;
 }
 
-bool PolyRing::from_BigReal(gmp_RR z, ring_elem &result) const
+bool PolyRing::from_BigReal(mpfr_srcptr z, ring_elem &result) const
 {
   ring_elem a;
   if (!K_->from_BigReal(z, a))
@@ -247,7 +247,7 @@ bool PolyRing::from_BigReal(gmp_RR z, ring_elem &result) const
   return true;
 }
 
-bool PolyRing::from_Interval(gmp_RRi z, ring_elem &result) const
+bool PolyRing::from_Interval(mpfi_srcptr z, ring_elem &result) const
 {
     ring_elem a;
     if (!K_->from_Interval(z, a))
@@ -1352,7 +1352,7 @@ ring_elem PolyRing::eval(const RingMap *map,
   return result;
 }
 
-ring_elem PolyRing::zeroize_tiny(gmp_RR epsilon, const ring_elem f) const
+ring_elem PolyRing::zeroize_tiny(mpfr_srcptr epsilon, const ring_elem f) const
 {
   Nterm head;
   Nterm *result = &head;
@@ -1370,7 +1370,7 @@ ring_elem PolyRing::zeroize_tiny(gmp_RR epsilon, const ring_elem f) const
   result->next = nullptr;
   return head.next;
 }
-void PolyRing::increase_maxnorm(gmp_RRmutable norm, const ring_elem f) const
+void PolyRing::increase_maxnorm(mpfr_ptr norm, const ring_elem f) const
 {
   for (Nterm& a : f) K_->increase_maxnorm(norm, a.coeff);
 }

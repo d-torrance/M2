@@ -180,7 +180,7 @@ class ARingGFM2 : public SimpleARing<ARingGFM2>
     return true;
   }
 
-  bool set_from_BigReal(elem &result, gmp_RR a) const { return false; }
+  bool set_from_BigReal(elem &result, mpfr_srcptr a) const { return false; }
   void negate(elem &result, elem a) const
   {
     if (a != 0)

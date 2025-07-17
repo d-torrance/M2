@@ -47,7 +47,7 @@ void dvector(std::vector<T>& a);
 
 extern "C" void dstash();
 
-extern "C" void dRRR(gmp_RR a);
+extern "C" void dRRR(mpfr_srcptr a);
 
 extern "C" void pring(const Ring *R);
 

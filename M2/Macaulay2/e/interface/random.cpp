@@ -70,7 +70,7 @@ gmp_ZZ rawRandomInteger(gmp_ZZ maxN)
   return result;
 }
 
-void rawSetFareyApproximation(mpq_ptr result, gmp_RR x, gmp_ZZ height)
+void rawSetFareyApproximation(mpq_ptr result, mpfr_srcptr x, gmp_ZZ height)
 /* sets result = the nearest rational to x w/ denominator <= height */
 /* see https://en.wikipedia.org/wiki/Farey_sequence                 */
 {
@@ -148,7 +148,7 @@ void rawSetFareyApproximation(mpq_ptr result, gmp_RR x, gmp_ZZ height)
   mpq_clear(tmp3);
 }
 
-gmp_QQ rawFareyApproximation(gmp_RR x, gmp_ZZ height)
+gmp_QQ rawFareyApproximation(mpfr_srcptr x, gmp_ZZ height)
 /* returns the nearest rational to x w/ denominator <= height */
 {
   mpq_ptr result = getmemstructtype(mpq_ptr);
@@ -198,7 +198,7 @@ gmp_QQ rawRandomQQ(gmp_ZZ height)
   return moveTo_gmpQQ(result);
 }
 
-gmp_RR rawRandomRRUniform(unsigned long precision)
+mpfr_srcptr rawRandomRRUniform(unsigned long precision)
 /* returns a uniformly distributed random real with the given precision, in
  * range [0.0,1.0] */
 {
@@ -208,7 +208,7 @@ gmp_RR rawRandomRRUniform(unsigned long precision)
   return moveTo_gmpRR(result);
 }
 
-gmp_RR rawRandomRRNormal(unsigned long precision)
+mpfr_srcptr rawRandomRRNormal(unsigned long precision)
 /* returns a normally distributed random real with the given precision */
 {
   mpfr_ptr result = getmemstructtype(mpfr_ptr);
@@ -222,8 +222,8 @@ gmp_CC rawRandomCC(unsigned long precision)
  * [1.0,1.0] */
 {
   gmp_CCmutable result = getmemstructtype(gmp_CCmutable);
-  result->re = const_cast<gmp_RRmutable>(rawRandomRRUniform(precision));
-  result->im = const_cast<gmp_RRmutable>(rawRandomRRUniform(precision));
+  result->re = const_cast<mpfr_ptr>(rawRandomRRUniform(precision));
+  result->im = const_cast<mpfr_ptr>(rawRandomRRUniform(precision));
   return reinterpret_cast<gmp_CC>(result);
 }
 

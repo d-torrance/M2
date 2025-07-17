@@ -58,11 +58,11 @@ M2_bool rawHomotopyTrack(M2Homotopy *H,
                          const MutableMatrix *inputs,
                          MutableMatrix *outputs,
                          MutableMatrix *output_extras,
-                         gmp_RR init_dt,
-                         gmp_RR min_dt,
-                         gmp_RR epsilon,  // o.CorrectorTolerance,
+                         mpfr_srcptr init_dt,
+                         mpfr_srcptr min_dt,
+                         mpfr_srcptr epsilon,  // o.CorrectorTolerance,
                          int max_corr_steps,
-                         gmp_RR infinity_threshold,
+                         mpfr_srcptr infinity_threshold,
                          M2_bool checkPrecision);
 
 gmp_ZZ rawSLPInputGate(M2SLProgram *S);
@@ -82,13 +82,13 @@ const Matrix /* or null */ *rawTrackPaths(StraightLineProgram *slp_pred,
                                           StraightLineProgram *slp_corr,
                                           const Matrix *start_sols,
                                           M2_bool is_projective,
-                                          gmp_RR init_dt,
-                                          gmp_RR min_dt,
-                                          gmp_RR max_dt,
-                                          gmp_RR dt_increase_factor,
-                                          gmp_RR dt_decrease_factor,
+                                          mpfr_srcptr init_dt,
+                                          mpfr_srcptr min_dt,
+                                          mpfr_srcptr max_dt,
+                                          mpfr_srcptr dt_increase_factor,
+                                          mpfr_srcptr dt_decrease_factor,
                                           int num_successes_before_increase,
-                                          gmp_RR epsilon,
+                                          mpfr_srcptr epsilon,
                                           int max_corr_steps,
                                           int pred_type);
 
@@ -98,31 +98,31 @@ PathTracker /* or null */ *rawPathTrackerPrecookedSLPs(
 PathTracker /* or null */ *rawPathTracker(const Matrix *);
 PathTracker /* or null */ *rawPathTrackerProjective(const Matrix *,
                                                     const Matrix *,
-                                                    gmp_RR);
+                                                    mpfr_srcptr);
 M2_string rawPathTrackerToString(PathTracker *); /* connected */
 unsigned int rawPathTrackerHash(PathTracker *);  /* connected */
 void rawSetParametersPT(PathTracker *PT,
                         M2_bool is_projective,
-                        gmp_RR init_dt,
-                        gmp_RR min_dt,
-                        gmp_RR dt_increase_factor,
-                        gmp_RR dt_decrease_factor,
+                        mpfr_srcptr init_dt,
+                        mpfr_srcptr min_dt,
+                        mpfr_srcptr dt_increase_factor,
+                        mpfr_srcptr dt_decrease_factor,
                         int num_successes_before_increase,
-                        gmp_RR epsilon,
+                        mpfr_srcptr epsilon,
                         int max_corr_steps,
-                        gmp_RR end_zone_factor,
-                        gmp_RR infinity_threshold,
+                        mpfr_srcptr end_zone_factor,
+                        mpfr_srcptr infinity_threshold,
                         int pred_type);
 void rawLaunchPT(PathTracker *PT, const Matrix *start_sols);
 const Matrix /* or null */ *rawGetSolutionPT(PathTracker *PT, int solN);
 const Matrix /* or null */ *rawGetAllSolutionsPT(PathTracker *PT);
 int rawGetSolutionStatusPT(PathTracker *PT, int solN);
 int rawGetSolutionStepsPT(PathTracker *PT, int solN);
-gmp_RRorNull rawGetSolutionLastTvaluePT(PathTracker *PT, int solN);
-gmp_RRorNull rawGetSolutionRcondPT(PathTracker *PT, int solN);
+mpfr_srcptr /* or null */ rawGetSolutionLastTvaluePT(PathTracker *PT, int solN);
+mpfr_srcptr /* or null */ rawGetSolutionRcondPT(PathTracker *PT, int solN);
 const Matrix /* or null */ *rawRefinePT(PathTracker *PT,
                                         const Matrix *sols,
-                                        gmp_RR tolerance,
+                                        mpfr_srcptr tolerance,
                                         int max_corr_steps_refine);
 
 // M2PointArray

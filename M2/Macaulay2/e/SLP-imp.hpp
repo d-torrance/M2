@@ -345,11 +345,11 @@ bool HomotopyConcrete<RT, FixedPrecisionHomotopyAlgorithm>::track(
     const MutableMatrix* inputs,
     MutableMatrix* outputs,
     MutableMatrix* output_extras,
-    gmp_RR init_dt,
-    gmp_RR min_dt,
-    gmp_RR epsilon,  // o.CorrectorTolerance,
+    mpfr_srcptr init_dt,
+    mpfr_srcptr min_dt,
+    mpfr_srcptr epsilon,  // o.CorrectorTolerance,
     int max_corr_steps,
-    gmp_RR infinity_threshold,
+    mpfr_srcptr infinity_threshold,
     bool checkPrecision)
 {
   std::chrono::steady_clock::time_point start =
@@ -770,11 +770,11 @@ bool HomotopyConcrete<RT, Algorithm>::track(
     const MutableMatrix* inputs,
     MutableMatrix* outputs,
     MutableMatrix* output_extras,
-    gmp_RR init_dt,
-    gmp_RR min_dt,
-    gmp_RR epsilon,  // o.CorrectorTolerance,
+    mpfr_srcptr init_dt,
+    mpfr_srcptr min_dt,
+    mpfr_srcptr epsilon,  // o.CorrectorTolerance,
     int max_corr_steps,
-    gmp_RR infinity_threshold,
+    mpfr_srcptr infinity_threshold,
     bool checkPrecision)
 {
   ERROR("track: not implemented for this type of ring");

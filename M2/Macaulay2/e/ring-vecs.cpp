@@ -332,7 +332,7 @@ vec Ring::vec_eval(const RingMap *map, const FreeModule *F, const vec v) const
   return head.next;
 }
 
-vec Ring::vec_zeroize_tiny(gmp_RR epsilon, const vec v) const
+vec Ring::vec_zeroize_tiny(mpfr_srcptr epsilon, const vec v) const
 {
   vecterm head;
   vec result = &head;
@@ -352,7 +352,7 @@ vec Ring::vec_zeroize_tiny(gmp_RR epsilon, const vec v) const
   return head.next;
 }
 
-void Ring::vec_increase_maxnorm(gmp_RRmutable norm, const vec v) const
+void Ring::vec_increase_maxnorm(mpfr_ptr norm, const vec v) const
 // If any real number appearing in f has larger absolute value than norm,
 // replace norm.
 // Default for rings not over RRR or CCC is to do nothing.

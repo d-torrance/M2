@@ -645,13 +645,13 @@ class PathTracker : public MutableEngineObject
 
   // parameters
   M2_bool is_projective;
-  gmp_RR init_dt, min_dt;
-  gmp_RR dt_increase_factor, dt_decrease_factor;
+  mpfr_srcptr init_dt, min_dt;
+  mpfr_srcptr dt_increase_factor, dt_decrease_factor;
   int num_successes_before_increase;
-  gmp_RR epsilon;
+  mpfr_srcptr epsilon;
   int max_corr_steps;
-  gmp_RR end_zone_factor;
-  gmp_RR infinity_threshold;
+  mpfr_srcptr end_zone_factor;
+  mpfr_srcptr infinity_threshold;
   int pred_type;
 
   void make_slps();  // creates slpHxt and alpHxH
@@ -663,7 +663,7 @@ class PathTracker : public MutableEngineObject
   static PathTracker /* or null */* make(
       const Matrix* S,
       const Matrix* T,
-      gmp_RR productST);  // from start/target systems
+      mpfr_srcptr productST);  // from start/target systems
   static PathTracker /* or null */* make(
       StraightLineProgram* slp_pred,
       StraightLineProgram* slp_corr);  // precookedSLPs
@@ -674,40 +674,40 @@ class PathTracker : public MutableEngineObject
   Matrix /* or null */* getAllSolutions();
   int getSolutionStatus(int);
   int getSolutionSteps(int);
-  gmp_RRorNull getSolutionLastT(int);
-  gmp_RRorNull getSolutionRcond(int);
+  mpfr_srcptr /* or null */ getSolutionLastT(int);
+  mpfr_srcptr /* or null */ getSolutionRcond(int);
   int track(const Matrix*);
   Matrix /* or null */* refine(
       const Matrix* sols,
-      gmp_RR tolerance,
+      mpfr_srcptr tolerance,
       int max_corr_steps_refine = 100);  // refine solutions such that (error
                                          // estimate)/norm(solution) < tolerance
 
   // raw "friends"
   friend void rawSetParametersPT(PathTracker* PT,
                                  M2_bool is_projective,
-                                 gmp_RR init_dt,
-                                 gmp_RR min_dt,
-                                 gmp_RR dt_increase_factor,
-                                 gmp_RR dt_decrease_factor,
+                                 mpfr_srcptr init_dt,
+                                 mpfr_srcptr min_dt,
+                                 mpfr_srcptr dt_increase_factor,
+                                 mpfr_srcptr dt_decrease_factor,
                                  int num_successes_before_increase,
-                                 gmp_RR epsilon,
+                                 mpfr_srcptr epsilon,
                                  int max_corr_steps,
-                                 gmp_RR end_zone_factor,
-                                 gmp_RR infinity_threshold,
+                                 mpfr_srcptr end_zone_factor,
+                                 mpfr_srcptr infinity_threshold,
                                  int pred_type);
   friend const Matrix /* or null */* rawTrackPaths(
       StraightLineProgram* slp_pred,
       StraightLineProgram* slp_corr,
       const Matrix* start_sols,
       M2_bool is_projective,
-      gmp_RR init_dt,
-      gmp_RR min_dt,
-      gmp_RR max_dt,
-      gmp_RR dt_increase_factor,
-      gmp_RR dt_decrease_factor,
+      mpfr_srcptr init_dt,
+      mpfr_srcptr min_dt,
+      mpfr_srcptr max_dt,
+      mpfr_srcptr dt_increase_factor,
+      mpfr_srcptr dt_decrease_factor,
       int num_successes_before_increase,
-      gmp_RR epsilon,
+      mpfr_srcptr epsilon,
       int max_corr_steps,
       int pred_type);
 };

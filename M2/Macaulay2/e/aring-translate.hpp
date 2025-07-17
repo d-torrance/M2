@@ -27,13 +27,13 @@
 
 namespace M2 {
 template <typename RT>
-bool get_from_BigReal(const RT& R, typename RT::ElementType& a, gmp_RR b)
+bool get_from_BigReal(const RT& R, typename RT::ElementType& a, mpfr_srcptr b)
 {
   return false;
 }
     
 template <typename RT>
-bool get_from_Interval(const RT& R, typename RT::ElementType& a, gmp_RRi b)
+bool get_from_Interval(const RT& R, typename RT::ElementType& a, mpfi_srcptr b)
 {
     return false;
 }
@@ -59,35 +59,35 @@ bool get_from_complex_double(const RT& R,
 
 inline bool get_from_BigReal(const ARingRR& R,
                              ARingRR::ElementType& a,
-                             gmp_RR b)
+                             mpfr_srcptr b)
 {
   return R.set_from_BigReal(a, b);
 }
 
 inline bool get_from_BigReal(const ARingRRR& R,
                              ARingRRR::ElementType& a,
-                             gmp_RR b)
+                             mpfr_srcptr b)
 {
   return R.set_from_BigReal(a, b);
 }
     
 inline bool get_from_BigReal(const ARingRRi& R,
                              ARingRRi::ElementType& a,
-                             gmp_RR b)
+                             mpfr_srcptr b)
 {
     return R.set_from_BigReal(a, b);
 }
 
 inline bool get_from_BigReal(const ARingCC& R,
                              ARingCC::ElementType& a,
-                             gmp_RR b)
+                             mpfr_srcptr b)
 {
   return R.set_from_BigReal(a, b);
 }
 
 inline bool get_from_BigReal(const ARingCCC& R,
                              ARingCCC::ElementType& a,
-                             gmp_RR b)
+                             mpfr_srcptr b)
 {
   return R.set_from_BigReal(a, b);
 }
@@ -122,7 +122,7 @@ inline bool get_from_double(const ARingRRi& R,
     
 inline bool get_from_Interval(const ARingRRi& R,
                               ARingRRi::ElementType& a,
-                              gmp_RRi b)
+                              mpfi_srcptr b)
 {
     return R.set_from_Interval(a, b);
 }

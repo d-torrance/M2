@@ -123,7 +123,7 @@ class ConcreteRing : public Ring
     if (ret) R->to_ring_elem(result, a);
     return ret;
   }
-  virtual bool from_BigReal(gmp_RR q, ring_elem &result) const
+  virtual bool from_BigReal(mpfr_srcptr q, ring_elem &result) const
   {
     Element a(*R);
     bool ret = get_from_BigReal(*R, a, q);
@@ -131,7 +131,7 @@ class ConcreteRing : public Ring
     return ret;
   }
 
-  virtual bool from_Interval(gmp_RRi q, ring_elem &result) const
+  virtual bool from_Interval(mpfi_srcptr q, ring_elem &result) const
   {
     Element a(*R);
     bool ret = get_from_Interval(*R, a, q);
@@ -404,8 +404,8 @@ class ConcreteRing : public Ring
   }
 
   // TODO: look again at the next two when ring_elem is phased out
-  virtual ring_elem zeroize_tiny(gmp_RR epsilon, const ring_elem f) const;
-  virtual void increase_maxnorm(gmp_RRmutable norm, const ring_elem f) const;
+  virtual ring_elem zeroize_tiny(mpfr_srcptr epsilon, const ring_elem f) const;
+  virtual void increase_maxnorm(mpfr_ptr norm, const ring_elem f) const;
 
   virtual unsigned long get_precision()
       const;  // if the ring is not over RRR/CCC returns 0
@@ -964,21 +964,21 @@ inline bool ConcreteRing<ARingQQ>::lift(const Ring *Rg,
 }
 
 template <typename RingType>
-ring_elem ConcreteRing<RingType>::zeroize_tiny(gmp_RR epsilon,
+ring_elem ConcreteRing<RingType>::zeroize_tiny(mpfr_srcptr epsilon,
                                                const ring_elem f) const
 {
   return f;
 }
 
 template <typename RingType>
-void ConcreteRing<RingType>::increase_maxnorm(gmp_RRmutable norm,
+void ConcreteRing<RingType>::increase_maxnorm(mpfr_ptr norm,
                                               const ring_elem f) const
 {
   // do nothing by default
 }
 
 template <>
-inline ring_elem ConcreteRing<ARingRR>::zeroize_tiny(gmp_RR epsilon,
+inline ring_elem ConcreteRing<ARingRR>::zeroize_tiny(mpfr_srcptr epsilon,
                                                      const ring_elem f) const
 {
   Element a(*R);
@@ -990,7 +990,7 @@ inline ring_elem ConcreteRing<ARingRR>::zeroize_tiny(gmp_RR epsilon,
 }
 
 template <>
-inline ring_elem ConcreteRing<ARingCC>::zeroize_tiny(gmp_RR epsilon,
+inline ring_elem ConcreteRing<ARingCC>::zeroize_tiny(mpfr_srcptr epsilon,
                                                      const ring_elem f) const
 {
   Element a(*R);
@@ -1002,7 +1002,7 @@ inline ring_elem ConcreteRing<ARingCC>::zeroize_tiny(gmp_RR epsilon,
 }
 
 template <>
-inline ring_elem ConcreteRing<ARingRRR>::zeroize_tiny(gmp_RR epsilon,
+inline ring_elem ConcreteRing<ARingRRR>::zeroize_tiny(mpfr_srcptr epsilon,
                                                       const ring_elem f) const
 {
   Element a(*R);
@@ -1014,7 +1014,7 @@ inline ring_elem ConcreteRing<ARingRRR>::zeroize_tiny(gmp_RR epsilon,
 }
 
 template <>
-inline ring_elem ConcreteRing<ARingCCC>::zeroize_tiny(gmp_RR epsilon,
+inline ring_elem ConcreteRing<ARingCCC>::zeroize_tiny(mpfr_srcptr epsilon,
                                                       const ring_elem f) const
 {
   Element a(*R);
@@ -1026,7 +1026,7 @@ inline ring_elem ConcreteRing<ARingCCC>::zeroize_tiny(gmp_RR epsilon,
 }
 
 template <>
-inline void ConcreteRing<ARingRR>::increase_maxnorm(gmp_RRmutable norm,
+inline void ConcreteRing<ARingRR>::increase_maxnorm(mpfr_ptr norm,
                                                     const ring_elem f) const
 {
   ARingRR::Element a(*R);  // will be the norm
@@ -1036,7 +1036,7 @@ inline void ConcreteRing<ARingRR>::increase_maxnorm(gmp_RRmutable norm,
 }
 
 template <>
-inline void ConcreteRing<ARingCC>::increase_maxnorm(gmp_RRmutable norm,
+inline void ConcreteRing<ARingCC>::increase_maxnorm(mpfr_ptr norm,
                                                     const ring_elem f) const
 {
   const ARingRR &realR = R->real_ring();
@@ -1047,7 +1047,7 @@ inline void ConcreteRing<ARingCC>::increase_maxnorm(gmp_RRmutable norm,
 }
 
 template <>
-inline void ConcreteRing<ARingRRR>::increase_maxnorm(gmp_RRmutable norm,
+inline void ConcreteRing<ARingRRR>::increase_maxnorm(mpfr_ptr norm,
                                                      const ring_elem f) const
 {
   ARingRRR::Element a(*R);  // will be the norm
@@ -1057,7 +1057,7 @@ inline void ConcreteRing<ARingRRR>::increase_maxnorm(gmp_RRmutable norm,
 }
 
 template <>
-inline void ConcreteRing<ARingCCC>::increase_maxnorm(gmp_RRmutable norm,
+inline void ConcreteRing<ARingCCC>::increase_maxnorm(mpfr_ptr norm,
                                                      const ring_elem f) const
 {
   const ARingRRR &realR = R->real_ring();

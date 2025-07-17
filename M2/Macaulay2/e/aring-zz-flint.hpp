@@ -111,7 +111,7 @@ void set_from_mpz(ElementType& result, mpz_srcptr a) const
     return false;
   }
 
-  bool set_from_BigReal(ElementType& result, gmp_RR a) const { return false; }
+  bool set_from_BigReal(ElementType& result, mpfr_srcptr a) const { return false; }
   void set_var(ElementType& result, int v) const { fmpz_set_si(&result, 1); }
   /** @} */
 

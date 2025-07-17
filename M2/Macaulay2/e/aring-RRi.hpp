@@ -147,13 +147,13 @@ class ARingRRi : public SimpleARing<ARingRRi>
     return true;
   }
     
-  bool set_from_BigReal(ElementType &result, gmp_RR a) const
+  bool set_from_BigReal(ElementType &result, mpfr_srcptr a) const
   {
     mpfi_set_fr(&result, a);
     return true;
   }
     
-  bool set_from_Interval(ElementType &result, gmp_RRi a) const
+  bool set_from_Interval(ElementType &result, mpfi_srcptr a) const
   {
     mpfi_set(&result, a);
     return true;
@@ -350,13 +350,13 @@ class ARingRRi : public SimpleARing<ARingRRi>
   }
 
 /* Not ready */
-  void zeroize_tiny(gmp_RR epsilon, ElementType &a) const
+  void zeroize_tiny(mpfr_srcptr epsilon, ElementType &a) const
   {
       throw 20;
     //if (mpfr_cmpabs(&a, epsilon) < 0) set_zero(a);
   }
     /* Not ready */
-  void increase_norm(gmp_RRmutable norm, const ElementType &a) const
+  void increase_norm(mpfr_ptr norm, const ElementType &a) const
   {
       throw 20;
    /* if (mpfr_cmpabs(&a, norm) > 0)

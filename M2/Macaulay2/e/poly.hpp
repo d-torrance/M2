@@ -63,8 +63,8 @@ class PolyRing : public PolyRingFlat
   virtual bool from_rational(mpq_srcptr q, ring_elem &result) const;
 
   virtual bool from_BigComplex(gmp_CC z, ring_elem &result) const;
-  virtual bool from_BigReal(gmp_RR z, ring_elem &result) const;
-  virtual bool from_Interval(gmp_RRi z, ring_elem &result) const;
+  virtual bool from_BigReal(mpfr_srcptr z, ring_elem &result) const;
+  virtual bool from_Interval(mpfi_srcptr z, ring_elem &result) const;
   virtual bool from_double(double a, ring_elem &result) const;
   virtual bool from_complex_double(double re,
                                    double im,
@@ -222,8 +222,8 @@ class PolyRing : public PolyRingFlat
   /////////////////////////
   // RRR and CCC support //
   /////////////////////////
-  virtual ring_elem zeroize_tiny(gmp_RR epsilon, const ring_elem f) const;
-  virtual void increase_maxnorm(gmp_RRmutable norm, const ring_elem f) const;
+  virtual ring_elem zeroize_tiny(mpfr_srcptr epsilon, const ring_elem f) const;
+  virtual void increase_maxnorm(mpfr_ptr norm, const ring_elem f) const;
   // If any real number appearing in f has larger absolute value than norm,
   // replace norm.
 

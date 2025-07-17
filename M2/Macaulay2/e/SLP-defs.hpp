@@ -200,11 +200,11 @@ class Homotopy : public MutableEngineObject
   virtual bool track(const MutableMatrix* inputs,
                      MutableMatrix* outputs,
                      MutableMatrix* output_extras,
-                     gmp_RR init_dt,
-                     gmp_RR min_dt,
-                     gmp_RR epsilon,  // o.CorrectorTolerance,
+                     mpfr_srcptr init_dt,
+                     mpfr_srcptr min_dt,
+                     mpfr_srcptr epsilon,  // o.CorrectorTolerance,
                      int max_corr_steps,
-                     gmp_RR infinity_threshold,
+                     mpfr_srcptr infinity_threshold,
                      bool checkPrecision) = 0;
   virtual void text_out(buffer& o) const = 0;
 };
@@ -228,11 +228,11 @@ class HomotopyConcrete : public Homotopy
   bool track(const MutableMatrix* inputs,
              MutableMatrix* outputs,
              MutableMatrix* output_extras,
-             gmp_RR init_dt,
-             gmp_RR min_dt,
-             gmp_RR epsilon,  // o.CorrectorTolerance,
+             mpfr_srcptr init_dt,
+             mpfr_srcptr min_dt,
+             mpfr_srcptr epsilon,  // o.CorrectorTolerance,
              int max_corr_steps,
-             gmp_RR infinity_threshold,
+             mpfr_srcptr infinity_threshold,
              bool checkPrecision);
   void text_out(buffer& o) const;
 
@@ -259,11 +259,11 @@ class HomotopyConcrete<RT, FixedPrecisionHomotopyAlgorithm> : public Homotopy
   bool track(const MutableMatrix* inputs,
              MutableMatrix* outputs,
              MutableMatrix* output_extras,
-             gmp_RR init_dt,
-             gmp_RR min_dt,
-             gmp_RR epsilon,  // o.CorrectorTolerance,
+             mpfr_srcptr init_dt,
+             mpfr_srcptr min_dt,
+             mpfr_srcptr epsilon,  // o.CorrectorTolerance,
              int max_corr_steps,
-             gmp_RR infinity_threshold,
+             mpfr_srcptr infinity_threshold,
              bool checkPrecision);
   void text_out(buffer& o) const;
 

@@ -2062,7 +2062,7 @@ const Matrix /* or null */ *Matrix::split_off_content(
   return mat_content.to_matrix();
 }
 
-Matrix /* or null */ *Matrix::clean(gmp_RR epsilon) const
+Matrix /* or null */ *Matrix::clean(mpfr_srcptr epsilon) const
 {
   auto R = get_ring();
   MatrixConstructor mat(rows(), cols(), degree_shift());
@@ -2071,7 +2071,7 @@ Matrix /* or null */ *Matrix::clean(gmp_RR epsilon) const
   return mat.to_matrix();
 }
 
-gmp_RRorNull Matrix::norm(gmp_RR p) const
+mpfr_srcptr /* or null */ Matrix::norm(mpfr_srcptr p) const
 {
   const Ring *R = get_ring();
   if (R->get_precision() == 0)
@@ -2079,7 +2079,7 @@ gmp_RRorNull Matrix::norm(gmp_RR p) const
       ERROR("expected ring over an RR or CC");
       return nullptr;
     }
-  gmp_RRmutable nm = getmemstructtype(gmp_RRmutable);
+  mpfr_ptr nm = getmemstructtype(mpfr_ptr);
   mpfr_init2(nm, mpfr_get_prec(p));
   mpfr_ui_div(nm, 1, p, MPFR_RNDN);
   if (!mpfr_zero_p(nm))

@@ -326,18 +326,18 @@ engine_RawArrayIntPairOrNull MutableMat<Mat>::LQUPFactorizationInPlace(
 }
 
 template <typename T>
-void MutableMat<T>::clean(gmp_RR epsilon)
+void MutableMat<T>::clean(mpfr_srcptr epsilon)
 {
   MatrixOps::clean(epsilon, mat);
 }
 
 template <typename T>
-gmp_RRorNull MutableMat<T>::norm() const
+mpfr_srcptr /* or null */ MutableMat<T>::norm() const
 {
   if (get_ring()->get_precision() == 0)
     throw exc::engine_error("expected a matrix over RR or CC");
 
-  gmp_RRmutable nm = getmemstructtype(gmp_RRmutable);
+  mpfr_ptr nm = getmemstructtype(mpfr_ptr);
   mpfr_init2(nm, get_ring()->get_precision());
   mpfr_set_si(nm, 0, MPFR_RNDN);
 

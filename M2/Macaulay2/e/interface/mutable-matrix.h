@@ -536,10 +536,10 @@ engine_RawArrayIntPairOrNull rawLQUPFactorization(MutableMatrix *A);
    than epsilon.  If the ring is not over RRR or CCC, then an error message is
    given, and NULL is returned. */
 
-const Matrix /* or null */ *rawMatrixClean(gmp_RR epsilon, const Matrix *M);
-const RingElement /* or null */ *rawRingElementClean(gmp_RR epsilon,
+const Matrix /* or null */ *rawMatrixClean(mpfr_srcptr epsilon, const Matrix *M);
+const RingElement /* or null */ *rawRingElementClean(mpfr_srcptr epsilon,
                                                      const RingElement *f);
-MutableMatrix /* or null */ *rawMutableMatrixClean(gmp_RR epsilon,
+MutableMatrix /* or null */ *rawMutableMatrixClean(mpfr_srcptr epsilon,
                                                    MutableMatrix *M);
 /* modifies M in place */
 
@@ -548,9 +548,9 @@ MutableMatrix /* or null */ *rawMutableMatrixClean(gmp_RR epsilon,
    If the ring is not over RRR or CCC, then an error message is given, and NULL
    is returned */
 
-gmp_RRorNull rawMatrixNorm(gmp_RR p, const Matrix *M);
-gmp_RRorNull rawRingElementNorm(gmp_RR p, const RingElement *f);
-gmp_RRorNull rawMutableMatrixNorm(gmp_RR p, const MutableMatrix *M);
+mpfr_srcptr /* or null */ rawMatrixNorm(mpfr_srcptr p, const Matrix *M);
+mpfr_srcptr /* or null */ rawRingElementNorm(mpfr_srcptr p, const RingElement *f);
+mpfr_srcptr /* or null */ rawMutableMatrixNorm(mpfr_srcptr p, const MutableMatrix *M);
 
 #  if defined(__cplusplus)
 }

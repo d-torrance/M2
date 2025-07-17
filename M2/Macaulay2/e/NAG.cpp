@@ -1435,7 +1435,7 @@ PathTracker::~PathTracker()
 // out: PathTracker*
 PathTracker /* or null */* PathTracker::make(const Matrix* S,
                                              const Matrix* T,
-                                             gmp_RR productST)
+                                             mpfr_srcptr productST)
 {
   if (S->n_rows() != 1 || T->n_rows() != 1)
     {
@@ -1570,15 +1570,15 @@ PathTracker /* or null */* PathTracker::make(StraightLineProgram* slp_pred,
 
 void rawSetParametersPT(PathTracker* PT,
                         M2_bool is_projective,
-                        gmp_RR init_dt,
-                        gmp_RR min_dt,
-                        gmp_RR dt_increase_factor,
-                        gmp_RR dt_decrease_factor,
+                        mpfr_srcptr init_dt,
+                        mpfr_srcptr min_dt,
+                        mpfr_srcptr dt_increase_factor,
+                        mpfr_srcptr dt_decrease_factor,
                         int num_successes_before_increase,
-                        gmp_RR epsilon,
+                        mpfr_srcptr epsilon,
                         int max_corr_steps,
-                        gmp_RR end_zone_factor,
-                        gmp_RR infinity_threshold,
+                        mpfr_srcptr end_zone_factor,
+                        mpfr_srcptr infinity_threshold,
                         int pred_type)
 {
   PT->is_projective = is_projective;
@@ -1619,19 +1619,19 @@ int rawGetSolutionStepsPT(PathTracker* PT, int solN)
   return PT->getSolutionSteps(solN);
 }
 
-gmp_RRorNull rawGetSolutionLastTvaluePT(PathTracker* PT, int solN)
+mpfr_srcptr /* or null */ rawGetSolutionLastTvaluePT(PathTracker* PT, int solN)
 {
   return PT->getSolutionLastT(solN);
 }
 
-gmp_RRorNull rawGetSolutionRcondPT(PathTracker* PT, int solN)
+mpfr_srcptr /* or null */ rawGetSolutionRcondPT(PathTracker* PT, int solN)
 {
   return PT->getSolutionRcond(solN);
 }
 
 const Matrix /* or null */* rawRefinePT(PathTracker* PT,
                                         const Matrix* sols,
-                                        gmp_RR tolerance,
+                                        mpfr_srcptr tolerance,
                                         int max_corr_steps_refine)
 {
   return PT->refine(sols, tolerance, max_corr_steps_refine);
@@ -1976,7 +1976,7 @@ int PathTracker::track(const Matrix* start_sols)
 }
 
 Matrix /* or null */* PathTracker::refine(const Matrix* sols,
-                                          gmp_RR tolerance,
+                                          mpfr_srcptr tolerance,
                                           int max_corr_steps_refine)
 {
   double epsilon2 = mpfr_get_d(tolerance, MPFR_RNDN);
@@ -2137,19 +2137,19 @@ int PathTracker::getSolutionSteps(int solN)
   return raw_solutions[solN].num_steps;
 }
 
-gmp_RRorNull PathTracker::getSolutionLastT(int solN)
+mpfr_srcptr /* or null */ PathTracker::getSolutionLastT(int solN)
 {
   if (solN < 0 || solN >= n_sols) return nullptr;
-  gmp_RRmutable result = getmemstructtype(gmp_RRmutable);
+  mpfr_ptr result = getmemstructtype(mpfr_ptr);
   mpfr_init2(result, C->get_precision());
   mpfr_set_d(result, raw_solutions[solN].t, MPFR_RNDN);
   return moveTo_gmpRR(result);
 }
 
-gmp_RRorNull PathTracker::getSolutionRcond(int solN)
+mpfr_srcptr /* or null */ PathTracker::getSolutionRcond(int solN)
 {
   if (solN < 0 || solN >= n_sols) return nullptr;
-  gmp_RRmutable result = getmemstructtype(gmp_RRmutable);
+  mpfr_ptr result = getmemstructtype(mpfr_ptr);
   mpfr_init2(result, C->get_precision());
   mpfr_set_d(result, raw_solutions[solN].cond, MPFR_RNDN);
   return moveTo_gmpRR(result);

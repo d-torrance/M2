@@ -104,8 +104,8 @@ class Matrix : public EngineObject
       bool use_only_monomials_with_unit_coeffs = false) const;
 
   // matrices over RRR, CCC
-  Matrix /* or null */ *clean(gmp_RR epsilon) const;
-  gmp_RRorNull norm(gmp_RR p) const;
+  Matrix /* or null */ *clean(mpfr_srcptr epsilon) const;
+  mpfr_srcptr /* or null */ norm(mpfr_srcptr p) const;
 
   // Matrix operations
   Matrix /* or null */ *sub_matrix(M2_arrayint r, M2_arrayint c) const;

@@ -139,13 +139,13 @@ class ARingCC : public SimpleARing<ARingCC>
     return true;
   }
 
-  bool set_from_BigReal(ElementType& result, gmp_RR a) const
+  bool set_from_BigReal(ElementType& result, mpfr_srcptr a) const
   {
     result.re = mpfr_get_d(a, MPFR_RNDN);
     result.im = 0.0;
     return true;
   }
-  bool set_from_BigReals(ElementType& result, gmp_RR re, gmp_RR im) const
+  bool set_from_BigReals(ElementType& result, mpfr_srcptr re, mpfr_srcptr im) const
   {
     result.re = mpfr_get_d(re, MPFR_RNDN);
     result.im = mpfr_get_d(im, MPFR_RNDN);
@@ -403,13 +403,13 @@ class ARingCC : public SimpleARing<ARingCC>
     result.im = im;
   }
 
-  void zeroize_tiny(gmp_RR epsilon, ElementType& a) const
+  void zeroize_tiny(mpfr_srcptr epsilon, ElementType& a) const
   {
     if (mpfr_cmp_d(epsilon, fabs(a.re)) > 0) a.re = 0.0;
     if (mpfr_cmp_d(epsilon, fabs(a.im)) > 0) a.im = 0.0;
   }
 
-  void increase_norm(gmp_RRmutable norm, const ElementType& a) const
+  void increase_norm(mpfr_ptr norm, const ElementType& a) const
   {
     double d;
     abs(d, a);

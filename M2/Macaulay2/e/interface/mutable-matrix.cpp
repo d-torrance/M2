@@ -1026,7 +1026,7 @@ engine_RawRingElementArrayOrNull rawLinAlgMinPoly(MutableMatrix *A)
 // Support for RRR and CCC operations //
 ////////////////////////////////////////
 
-const Matrix /* or null */ *rawMatrixClean(gmp_RR epsilon, const Matrix *M)
+const Matrix /* or null */ *rawMatrixClean(mpfr_srcptr epsilon, const Matrix *M)
 {
   try
     {
@@ -1042,7 +1042,7 @@ const Matrix /* or null */ *rawMatrixClean(gmp_RR epsilon, const Matrix *M)
       return nullptr;
   }
 }
-const RingElement /* or null */ *rawRingElementClean(gmp_RR epsilon,
+const RingElement /* or null */ *rawRingElementClean(mpfr_srcptr epsilon,
                                                      const RingElement *f)
 {
   const Ring *R = f->get_ring();
@@ -1053,7 +1053,7 @@ const RingElement /* or null */ *rawRingElementClean(gmp_RR epsilon,
     }
   return RingElement::make_raw(R, R->zeroize_tiny(epsilon, f->get_value()));
 }
-MutableMatrix /* or null */ *rawMutableMatrixClean(gmp_RR epsilon,
+MutableMatrix /* or null */ *rawMutableMatrixClean(mpfr_srcptr epsilon,
                                                    MutableMatrix *M)
 {
   /* modifies M in place */
@@ -1073,14 +1073,14 @@ MutableMatrix /* or null */ *rawMutableMatrixClean(gmp_RR epsilon,
   }
 }
 
-static gmp_RRmutable get_norm_start(gmp_RR p, const Ring *R)
+static mpfr_ptr get_norm_start(mpfr_srcptr p, const Ring *R)
 {
   if (R->get_precision() == 0)
     {
       ERROR("expected ring over an RR or CC");
       return nullptr;
     }
-  gmp_RRmutable norm = getmemstructtype(gmp_RRmutable);
+  mpfr_ptr norm = getmemstructtype(mpfr_ptr);
   mpfr_init2(norm, mpfr_get_prec(p));
   mpfr_ui_div(norm, 1, p, MPFR_RNDN);
   if (!mpfr_zero_p(norm))
@@ -1092,16 +1092,16 @@ static gmp_RRmutable get_norm_start(gmp_RR p, const Ring *R)
   return norm;
 }
 
-gmp_RRorNull rawMatrixNorm(gmp_RR p, const Matrix *M) { return M->norm(p); }
-gmp_RRorNull rawRingElementNorm(gmp_RR p, const RingElement *f)
+mpfr_srcptr /* or null */ rawMatrixNorm(mpfr_srcptr p, const Matrix *M) { return M->norm(p); }
+mpfr_srcptr /* or null */ rawRingElementNorm(mpfr_srcptr p, const RingElement *f)
 {
-  gmp_RRmutable norm = get_norm_start(p, f->get_ring());
+  mpfr_ptr norm = get_norm_start(p, f->get_ring());
   if (!norm) return nullptr;  // error already given.
   f->get_ring()->increase_maxnorm(norm, f->get_value());
   return moveTo_gmpRR(norm);
 }
 
-gmp_RRorNull rawMutableMatrixNorm(gmp_RR p, const MutableMatrix *M)
+mpfr_srcptr /* or null */ rawMutableMatrixNorm(mpfr_srcptr p, const MutableMatrix *M)
 {
   return M->norm();
 }

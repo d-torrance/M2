@@ -336,8 +336,8 @@ class MutableMatrix : public MutableEngineObject
   // both matrices must be of the same type.
   // If not, or sizes don't match, NULL is returned.
 
-  virtual void clean(gmp_RR epsilon) = 0;  // modifies 'this'
-  virtual gmp_RRorNull norm() const = 0;
+  virtual void clean(mpfr_srcptr epsilon) = 0;  // modifies 'this'
+  virtual mpfr_srcptr /* or null */ norm() const = 0;
 
   virtual M2SLEvaluator *createSLEvaluator(
       M2SLProgram *P,

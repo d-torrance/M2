@@ -772,11 +772,11 @@ M2_bool rawHomotopyTrack(M2Homotopy *H,
                          const MutableMatrix *inputs,
                          MutableMatrix *outputs,
                          MutableMatrix *output_extras,
-                         gmp_RR init_dt,
-                         gmp_RR min_dt,
-                         gmp_RR epsilon,  // o.CorrectorTolerance,
+                         mpfr_srcptr init_dt,
+                         mpfr_srcptr min_dt,
+                         mpfr_srcptr epsilon,  // o.CorrectorTolerance,
                          int max_corr_steps,
-                         gmp_RR infinity_threshold,
+                         mpfr_srcptr infinity_threshold,
                          M2_bool checkPrecision)
 {
   try {
@@ -944,7 +944,7 @@ PathTracker /* or null */ *rawPathTracker(const Matrix *HH)
 
 PathTracker /* or null */ *rawPathTrackerProjective(const Matrix *S,
                                                     const Matrix *T,
-                                                    gmp_RR productST)
+                                                    mpfr_srcptr productST)
 {
   try {
     return PathTracker::make(S, T, productST);

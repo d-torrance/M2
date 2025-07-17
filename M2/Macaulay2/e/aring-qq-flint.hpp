@@ -116,7 +116,7 @@ class ARingQQFlint : public SimpleARing<ARingQQFlint>
     return true;
   }
 
-  bool set_from_BigReal(ElementType& result, gmp_RR a) const { return false; }
+  bool set_from_BigReal(ElementType& result, mpfr_srcptr a) const { return false; }
   void set_var(ElementType& result, int v) const { fmpq_set_si(&result, 1, 1); }
   /** @} */
 

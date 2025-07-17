@@ -114,7 +114,7 @@ class ARingZZpFlint : public SimpleARing<ARingZZpFlint>
     return true;
   }
 
-  bool set_from_BigReal(ElementType &result, gmp_RR a) const { return false; }
+  bool set_from_BigReal(ElementType &result, mpfr_srcptr a) const { return false; }
   // arithmetic
   void negate(ElementType &result, ElementType a) const
   {

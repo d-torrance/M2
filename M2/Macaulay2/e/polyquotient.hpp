@@ -63,7 +63,7 @@ class PolyRingQuotient : public PolyRingFlat
     normal_form(result);
     return true;
   }
-  virtual bool from_BigReal(gmp_RR a, ring_elem &result) const
+  virtual bool from_BigReal(mpfr_srcptr a, ring_elem &result) const
   {
     bool ret = numerR_->from_BigReal(a, result);
     normal_form(result);
