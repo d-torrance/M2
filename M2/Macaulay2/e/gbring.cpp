@@ -1279,7 +1279,7 @@ void GBRing::gbvector_apply(const FreeModule *F,
 /////////////////////
 // Content removal //
 /////////////////////
-void GBRing::divide_coeff_exact_to_ZZ(gbvector *f, gmp_ZZ u) const
+void GBRing::divide_coeff_exact_to_ZZ(gbvector *f, mpz_srcptr u) const
 {
   mpz_t a;
   mpz_init(a);

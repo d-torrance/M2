@@ -65,12 +65,12 @@ M2_bool rawHomotopyTrack(M2Homotopy *H,
                          mpfr_srcptr infinity_threshold,
                          M2_bool checkPrecision);
 
-gmp_ZZ rawSLPInputGate(M2SLProgram *S);
-gmp_ZZ rawSLPSumGate(M2SLProgram *S, M2_arrayint a);
-gmp_ZZ rawSLPProductGate(M2SLProgram *S, M2_arrayint a);
-gmp_ZZ rawSLPDetGate(M2SLProgram *S, M2_arrayint a);
-gmp_ZZ rawSLPsetOutputPositions(M2SLProgram *S, M2_arrayint a);
-gmp_ZZ rawSLPDivideGate(M2SLProgram *S, M2_arrayint a);
+mpz_srcptr rawSLPInputGate(M2SLProgram *S);
+mpz_srcptr rawSLPSumGate(M2SLProgram *S, M2_arrayint a);
+mpz_srcptr rawSLPProductGate(M2SLProgram *S, M2_arrayint a);
+mpz_srcptr rawSLPDetGate(M2SLProgram *S, M2_arrayint a);
+mpz_srcptr rawSLPsetOutputPositions(M2SLProgram *S, M2_arrayint a);
+mpz_srcptr rawSLPDivideGate(M2SLProgram *S, M2_arrayint a);
 
 StraightLineProgram /* or null */ *rawSLP(const Matrix *consts,
                                           M2_arrayint program);

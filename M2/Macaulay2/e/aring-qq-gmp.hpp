@@ -256,7 +256,7 @@ class ARingQQGMP : public SimpleARing<ARingQQGMP>
 
   void from_ring_elem(ElementType& result, const ring_elem& a) const
   {
-    // Currently, until QQ becomes a ConcreteRing, elements of QQ are gmp_QQ
+    // Currently, until QQ becomes a ConcreteRing, elements of QQ are mpq_srcptr
     // (aka mpq_t)
     mpq_set(&result, a.get_mpq());
   }

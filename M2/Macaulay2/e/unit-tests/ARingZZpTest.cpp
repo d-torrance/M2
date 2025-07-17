@@ -17,7 +17,7 @@
 static bool maxH_initialized = false;
 static mpz_t maxH;
 
-gmp_ZZ getRandomInteger()
+mpz_srcptr getRandomInteger()
 {
   if (!maxH_initialized)
     {
@@ -37,7 +37,7 @@ void getElement<M2::ARingZZp>(const M2::ARingZZp& R,
     R.set_from_long(result, index - 25);
   else
     {
-      gmp_ZZ a = getRandomInteger();
+      mpz_srcptr a = getRandomInteger();
       R.set_from_mpz(result, a);
     }
 }
@@ -156,7 +156,7 @@ void getElement<M2::ARingZZpFFPACK>(const M2::ARingZZpFFPACK& R,
     R.set_from_long(result, index - 25);
   else
     {
-      gmp_ZZ a = getRandomInteger();
+      mpz_srcptr a = getRandomInteger();
       R.set_from_mpz(result, a);
     }
 }
@@ -286,7 +286,7 @@ void getElement<M2::ARingZZpFlint>(const M2::ARingZZpFlint& R,
     R.set_from_long(result, index - 25);
   else
     {
-      gmp_ZZ a = getRandomInteger();
+      mpz_srcptr a = getRandomInteger();
       R.set_from_mpz(result, a);
     }
 }

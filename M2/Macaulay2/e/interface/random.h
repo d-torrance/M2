@@ -15,9 +15,9 @@ extern "C" {
 
 void rawRandomInitialize();
 
-void rawSetRandomSeed(gmp_ZZ newseed);
+void rawSetRandomSeed(mpz_srcptr newseed);
 
-void rawSetRandomMax(gmp_ZZ);
+void rawSetRandomMax(mpz_srcptr);
 
 unsigned long rawRandomULong(unsigned long max);
 /* generate a random number in the range 0..max-1 */
@@ -25,20 +25,20 @@ unsigned long rawRandomULong(unsigned long max);
 int32_t rawRandomInt(int32_t max);
 /* generate a random number in the range 0..max-1 */
 
-gmp_ZZ rawRandomInteger(gmp_ZZ maxN);
+mpz_srcptr rawRandomInteger(mpz_srcptr maxN);
 /* if height is the null pointer, use the default height */
 
-void rawSetFareyApproximation(mpq_ptr result, mpfr_srcptr x, gmp_ZZ height);
+void rawSetFareyApproximation(mpq_ptr result, mpfr_srcptr x, mpz_srcptr height);
 /* sets result = the nearest rational to x w/ denominator <= height */
 
-gmp_QQ rawFareyApproximation(mpfr_srcptr x, gmp_ZZ height);
+mpq_srcptr rawFareyApproximation(mpfr_srcptr x, mpz_srcptr height);
 /* returns the nearest rational to x w/ denominator <= height */
 
-gmp_QQ rawRandomQQ(gmp_ZZ height);
+mpq_srcptr rawRandomQQ(mpz_srcptr height);
 /* returns random a/b, where 1 <= b <= height, 1 <= a <= height */
 /* if height is the null pointer, use the default height */
 
-void rawSetRandomQQ(mpq_ptr result, gmp_ZZ height);
+void rawSetRandomQQ(mpq_ptr result, mpz_srcptr height);
 /* sets result = random a/b, where 1 <= b <= height, 1 <= a <= height */
 /* if height is the null pointer, use the default height */
 

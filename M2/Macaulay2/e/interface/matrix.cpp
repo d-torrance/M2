@@ -747,7 +747,7 @@ const Matrix /* or null */ *IM2_Matrix_lift(int *success_return,
   }
 }
 
-gmp_ZZ to_gmp_ZZ(int a)  // helper fn!!!
+mpz_srcptr to_mpz_srcptr(int a)  // helper fn!!!
 {
   mpz_ptr result = getmemstructtype(mpz_ptr);
   mpz_init(result);
@@ -861,27 +861,27 @@ M2_string rawSLProgramToString(M2SLProgram *slp)
   return o.to_string();
 }
 unsigned int rawSLProgramHash(M2SLProgram *) { return 0; }
-gmp_ZZ rawSLPInputGate(M2SLProgram *S) { return to_gmp_ZZ(S->value().addInput()); }
-gmp_ZZ rawSLPSumGate(M2SLProgram *S, M2_arrayint a)
+mpz_srcptr rawSLPInputGate(M2SLProgram *S) { return to_mpz_srcptr(S->value().addInput()); }
+mpz_srcptr rawSLPSumGate(M2SLProgram *S, M2_arrayint a)
 {
-  return to_gmp_ZZ(S->value().addMSum(a));
+  return to_mpz_srcptr(S->value().addMSum(a));
 }
-gmp_ZZ rawSLPProductGate(M2SLProgram *S, M2_arrayint a)
+mpz_srcptr rawSLPProductGate(M2SLProgram *S, M2_arrayint a)
 {
-  return to_gmp_ZZ(S->value().addMProduct(a));
+  return to_mpz_srcptr(S->value().addMProduct(a));
 }
-gmp_ZZ rawSLPDetGate(M2SLProgram *S, M2_arrayint a)
+mpz_srcptr rawSLPDetGate(M2SLProgram *S, M2_arrayint a)
 {
-  return to_gmp_ZZ(S->value().addDet(a));
+  return to_mpz_srcptr(S->value().addDet(a));
 }
-gmp_ZZ rawSLPsetOutputPositions(M2SLProgram *S, M2_arrayint a)
+mpz_srcptr rawSLPsetOutputPositions(M2SLProgram *S, M2_arrayint a)
 {
   S->value().setOutputPositions(a);
-  return to_gmp_ZZ(0);  // this function should have returned "void"
+  return to_mpz_srcptr(0);  // this function should have returned "void"
 }
-gmp_ZZ rawSLPDivideGate(M2SLProgram *S, M2_arrayint a)
+mpz_srcptr rawSLPDivideGate(M2SLProgram *S, M2_arrayint a)
 {
-  return to_gmp_ZZ(S->value().addDivide(a));
+  return to_mpz_srcptr(S->value().addDivide(a));
 }
 
 StraightLineProgram /* or null */ *rawSLP(const Matrix *consts,

@@ -15,7 +15,7 @@
 
 #include "error.h"
 
-M2_bool rawZZisPrime(gmp_ZZ a)
+M2_bool rawZZisPrime(mpz_srcptr a)
 {
   fmpz_t n;
   fmpz_init(n);
@@ -29,7 +29,7 @@ M2_bool rawZZisPrime(gmp_ZZ a)
   return ret;
 }
 
-M2_bool rawZZisProbablePrime(gmp_ZZ a)
+M2_bool rawZZisProbablePrime(mpz_srcptr a)
 {
   fmpz_t n;
   fmpz_init(n);
@@ -43,7 +43,7 @@ M2_bool rawZZisProbablePrime(gmp_ZZ a)
 // This function is intended to copy data to front end type.
 gmp_arrayZZ flintToFrontend(std::vector<fmpz_t>);
 
-gmp_arrayZZ rawZZfactor(gmp_ZZ x)
+gmp_arrayZZ rawZZfactor(mpz_srcptr x)
 {
   fmpz_t n;
   fmpz_init(n);

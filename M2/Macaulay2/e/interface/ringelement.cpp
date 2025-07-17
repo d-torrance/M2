@@ -44,7 +44,7 @@ M2_string IM2_RingElement_to_string(const RingElement *f)
   return o.to_string();
 }
 
-const RingElement *IM2_RingElement_from_Integer(const Ring *R, gmp_ZZ d)
+const RingElement *IM2_RingElement_from_Integer(const Ring *R, mpz_srcptr d)
 {
   return RingElement::make_raw(R, R->from_int(d));
 }
@@ -85,7 +85,7 @@ const RingElement *IM2_RingElement_from_Interval(const Ring *R, mpfi_srcptr z)
    return nullptr;
 }
 
-gmp_ZZorNull IM2_RingElement_to_Integer(const RingElement *a)
+mpz_srcptr /* or null */ IM2_RingElement_to_Integer(const RingElement *a)
 /* If the ring of a is ZZ, or ZZ/p, this returns the underlying representation.
    Otherwise, NULL is returned, and an error is given */
 {
@@ -111,7 +111,7 @@ gmp_ZZorNull IM2_RingElement_to_Integer(const RingElement *a)
   return nullptr;
 }
 
-gmp_QQorNull IM2_RingElement_to_rational(const RingElement *a)
+mpq_srcptr /* or null */ IM2_RingElement_to_rational(const RingElement *a)
 {
   if (!a->get_ring()->is_QQ())
     {
@@ -854,7 +854,7 @@ const RingElement /* or null */ *IM2_RingElement_fraction(const Ring *R,
   }
 }
 
-gmp_ZZorNull rawSchurDimension(const RingElement *f)
+mpz_srcptr /* or null */ rawSchurDimension(const RingElement *f)
 {
   try
     {

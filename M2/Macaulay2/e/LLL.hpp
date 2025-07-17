@@ -29,7 +29,7 @@ class LLLoperations
       MutableMatrix *lambda);
 
   static bool initializeLLL(const MutableMatrix *A,
-                            gmp_QQ threshold,
+                            mpq_srcptr threshold,
                             MutableMatrix *&LLLstate);
   // Returns false if there is an error, and sets gError.
 
@@ -44,7 +44,7 @@ class LLLoperations
   ///////////////////////////
 
   // This routine return false if the computation is interrupted
-  static bool LLL(MutableMatrix *M, MutableMatrix *U, gmp_QQ threshold);
+  static bool LLL(MutableMatrix *M, MutableMatrix *U, mpq_srcptr threshold);
   // M is replaced with the LLL basis. false is returned if there was an
   // error or an interrupt.
   // U is either NULL, or an m by m matrix over ZZ (m = numrows M), which will

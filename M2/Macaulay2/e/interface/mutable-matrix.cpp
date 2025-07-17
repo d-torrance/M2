@@ -547,7 +547,7 @@ M2_arrayintOrNull IM2_FF_LU(MutableMatrix *M)
 
 M2_bool rawLLL(MutableMatrix *M,
                MutableMatrix /* or null */ *U,
-               gmp_QQ threshold,
+               mpq_srcptr threshold,
                int strategy)
 {
   if (strategy == 0)

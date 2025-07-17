@@ -12,7 +12,7 @@
 
 #include "ARingTest.hpp"
 
-extern gmp_ZZ getRandomInteger();
+extern mpz_srcptr getRandomInteger();
 
 template <>
 void getElement<M2::ARingQQGMP>(const M2::ARingQQGMP& R,

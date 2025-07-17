@@ -11,7 +11,7 @@
 #include "aring-zz-flint.hpp"
 #include "ARingTest.hpp"
 
-extern gmp_ZZ getRandomInteger();
+extern mpz_srcptr getRandomInteger();
 
 template <>
 void getElement<M2::ARingZZ>(const M2::ARingZZ& R,
@@ -22,7 +22,7 @@ void getElement<M2::ARingZZ>(const M2::ARingZZ& R,
     R.set_from_long(result, index - 25);
   else
     {
-      gmp_ZZ a = getRandomInteger();
+      mpz_srcptr a = getRandomInteger();
       R.set_from_mpz(result, a);
     }
 }

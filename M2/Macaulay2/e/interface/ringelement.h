@@ -30,7 +30,7 @@ const Ring *IM2_RingElement_ring(const RingElement *a);
 
 M2_string IM2_RingElement_to_string(const RingElement *f);
 
-const RingElement *IM2_RingElement_from_Integer(const Ring *R, gmp_ZZ d);
+const RingElement *IM2_RingElement_from_Integer(const Ring *R, mpz_srcptr d);
 
 const RingElement *IM2_RingElement_from_rational(const Ring *R, mpq_srcptr r);
 
@@ -40,11 +40,11 @@ const RingElement *IM2_RingElement_from_BigReal(const Ring *R, mpfr_srcptr z);
     
 const RingElement *IM2_RingElement_from_Interval(const Ring *R, mpfi_srcptr z);
 
-gmp_ZZorNull IM2_RingElement_to_Integer(const RingElement *a);
+mpz_srcptr /* or null */ IM2_RingElement_to_Integer(const RingElement *a);
 /* If the ring of a is ZZ, or ZZ/p, this returns the underlying representation.
    Otherwise, NULL is returned, and an error is given */
 
-gmp_QQorNull IM2_RingElement_to_rational(const RingElement *a);
+mpq_srcptr /* or null */ IM2_RingElement_to_rational(const RingElement *a);
 
 mpfr_srcptr /* or null */ IM2_RingElement_to_BigReal(const RingElement *a);
 
@@ -213,7 +213,7 @@ const RingElement /* or null */ *IM2_RingElement_fraction(const Ring *R,
                                                           const RingElement *a,
                                                           const RingElement *b);
 
-gmp_ZZorNull rawSchurDimension(const RingElement *f);
+mpz_srcptr /* or null */ rawSchurDimension(const RingElement *f);
 
 const RingElement /* or null */ *rawSchurSnTensorMult(const RingElement *a,
                                                       const RingElement *b);
@@ -427,7 +427,7 @@ const RingElement /* or null */ *IM2_RingElement_fraction(
     const RingElement *a,
     const RingElement *b); /* drg: connected rawFraction*/
 
-gmp_ZZ /* or null */ rawSchurDimension(
+mpz_srcptr /* or null */ rawSchurDimension(
     const RingElement *f); /* connected rawSchurDimension */
 /* f should be a polynomial whose base ring was created using rawSchurRing
    (otherwise NULL is returned).  If so, the dimension of the corresponding

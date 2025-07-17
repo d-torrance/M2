@@ -15,7 +15,7 @@ ring_elem getElement<RingZZ>(const RingZZ& R, int index)
       mpz_init(maxH);
       mpz_set_str(maxH, "100000000000", 10);
     }
-  gmp_ZZ a1 = rawRandomInteger(maxH);
+  mpz_srcptr a1 = rawRandomInteger(maxH);
   return R.from_int(a1);
 }
 
@@ -49,7 +49,7 @@ TEST(RingZZ, random)
       buffer o;
       ring_elem a =
           globalZZ->random();  // POOR DESIGN!  Need to be able to choose size
-      gmp_ZZ a1 = rawRandomInteger(maxH);  // This one is fine
+      mpz_srcptr a1 = rawRandomInteger(maxH);  // This one is fine
       a = globalZZ->from_int(a1);
       globalZZ->elem_text_out(o, a);
       // std::cout << o.str() << std::endl;

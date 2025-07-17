@@ -26,7 +26,7 @@ bool LLLoperations::checkThreshold(ring_elem num, ring_elem den)
 }
 
 bool LLLoperations::initializeLLL(const MutableMatrix *A,
-                                  gmp_QQ threshold,
+                                  mpq_srcptr threshold,
                                   MutableMatrix *&LLLstate)
 {
   // First check m: should be a matrix over globalZZ.
@@ -355,7 +355,7 @@ int LLLoperations::doLLL(MutableMatrix *A,
 
 bool LLLoperations::LLL(MutableMatrix *A,
                         MutableMatrix *Achange,  // can be NULL
-                        gmp_QQ threshold)
+                        mpq_srcptr threshold)
 {
   MutableMatrix *LLLstate;
   if (!initializeLLL(A, threshold, LLLstate)) return false;

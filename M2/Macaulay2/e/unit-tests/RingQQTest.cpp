@@ -18,7 +18,7 @@ ring_elem getElement<RingQQ>(const RingQQ &R, int index)
       mpz_init(maxH);
       mpz_set_str(maxH, "100000000000", 10);
     }
-  gmp_QQ a1 = rawRandomQQ(maxH);
+  mpq_srcptr a1 = rawRandomQQ(maxH);
   ring_elem result;
   EXPECT_TRUE(R.from_rational(a1, result));
   return result;

@@ -25,7 +25,7 @@ void rawRandomInitialize()
   gmp_randinit_default(state);
 }
 
-void rawSetRandomSeed(gmp_ZZ newseed)
+void rawSetRandomSeed(mpz_srcptr newseed)
 {
   gmp_randseed(state, newseed);
 
@@ -35,7 +35,7 @@ void rawSetRandomSeed(gmp_ZZ newseed)
   RandomSeed = s ^ MASK;
 }
 
-void rawSetRandomMax(gmp_ZZ newHeight) { mpz_set(maxHeight, newHeight); }
+void rawSetRandomMax(mpz_srcptr newHeight) { mpz_set(maxHeight, newHeight); }
 unsigned long rawRandomULong(unsigned long max)
 {
   return gmp_urandomm_ui(state, max);
@@ -53,7 +53,7 @@ int32_t rawRandomInt(int32_t max)
   return RandomSeed % max;
 }
 
-gmp_ZZ rawRandomInteger(gmp_ZZ maxN)
+mpz_srcptr rawRandomInteger(mpz_srcptr maxN)
 /* if height is the null pointer, use the default height */
 {
   mpz_ptr result = getmemstructtype(mpz_ptr);
@@ -70,7 +70,7 @@ gmp_ZZ rawRandomInteger(gmp_ZZ maxN)
   return result;
 }
 
-void rawSetFareyApproximation(mpq_ptr result, mpfr_srcptr x, gmp_ZZ height)
+void rawSetFareyApproximation(mpq_ptr result, mpfr_srcptr x, mpz_srcptr height)
 /* sets result = the nearest rational to x w/ denominator <= height */
 /* see https://en.wikipedia.org/wiki/Farey_sequence                 */
 {
@@ -148,7 +148,7 @@ void rawSetFareyApproximation(mpq_ptr result, mpfr_srcptr x, gmp_ZZ height)
   mpq_clear(tmp3);
 }
 
-gmp_QQ rawFareyApproximation(mpfr_srcptr x, gmp_ZZ height)
+mpq_srcptr rawFareyApproximation(mpfr_srcptr x, mpz_srcptr height)
 /* returns the nearest rational to x w/ denominator <= height */
 {
   mpq_ptr result = getmemstructtype(mpq_ptr);
@@ -157,7 +157,7 @@ gmp_QQ rawFareyApproximation(mpfr_srcptr x, gmp_ZZ height)
   return moveTo_gmpQQ(result);
 }
 
-void rawSetRandomQQ(mpq_ptr result, gmp_ZZ height)
+void rawSetRandomQQ(mpq_ptr result, mpz_srcptr height)
 /* returns random a/b, where 1 <= b <= height, 1 <= a <= height */
 /* if height is the null pointer, use the default height */
 {
@@ -181,7 +181,7 @@ void rawSetRandomQQ(mpq_ptr result, gmp_ZZ height)
   mpz_clear(d);
 }
 
-gmp_QQ rawRandomQQ(gmp_ZZ height)
+mpq_srcptr rawRandomQQ(mpz_srcptr height)
 /* returns random a/b, where 1 <= b <= height, 1 <= a <= height */
 /* if height is the null pointer, use the default height */
 {
