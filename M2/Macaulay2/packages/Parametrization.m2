@@ -9,7 +9,6 @@ newPackage(
     	Headline => "rational parametrization of rational plane curves and related computations",
 	Keywords => {"Commutative Algebra"},
     	DebuggingMode => false,
-	CacheExampleOutput => true,
 	AuxiliaryFiles => true,
 	PackageExports => {"AdjointIdeal"},
 	PackageImports => {"OldChainComplexes", "MapleInterface"}
@@ -799,10 +798,8 @@ m);
 
 legendreSymbol=method()
 legendreSymbol(ZZ,ZZ):=(a,p)->(
-if denominator(a/p)==1 then return(0);
-l:=modularPower(a,sub((p-1)/2,ZZ),p);
-if l==p-1 then return(-1);
-l);
+    if not (odd and isPrime) p then error "expected an odd prime";
+    kroneckerSymbol(a, p))
 --legendreSymbol(4,7)
 --legendreSymbol(5,7)
 --legendreSymbol(14,7)
@@ -816,13 +813,7 @@ l);
 -- 3rd argument p a prime
 
 modularPower=method()
-modularPower(ZZ,ZZ,ZZ):=(a,n,p)->(
-r:=1;
-j:=1;
-while j<=n do (
-  r=modp(r*a,p);
-j=j+1);
-r);
+modularPower(ZZ,ZZ,ZZ) := powermod
 --modularPower(3,10000,101)
 
 
@@ -832,9 +823,7 @@ r);
 -- compute a mod p represented by an integer in 0..(p-1)
 
 modp=method()
-modp(ZZ,ZZ):=(a,p)->(
-m:=floor(a/p);
-a-m*p);
+modp(ZZ,ZZ):=(a,p)-> a % p
 --modp(12,7)
 
 
@@ -989,21 +978,8 @@ modp(a-k*u*n,n*m));
 --chineseRemainder0(2,3,7,11)
 
 
-div=method()
-div(ZZ,ZZ):=(a,b)->(
-r:=modp(a,b);
-sub((a-r)/b,ZZ));
---div(100,3)
-
-
 modularInverse=method()
-modularInverse(ZZ,ZZ):=(a,p)->(
-if gcd(a,p)!=1 then return(false);
-L:=igcdx(a,p);
-ia:=L#0;
-if ia<0 then ia=ia+p;
-if p<0 then return(-ia);
-ia);
+modularInverse(ZZ,ZZ):=inverse
 
 --apply(1..100,q->modularInverse(q,51335)),
 
@@ -1034,16 +1010,8 @@ modp(a*ib,p));
 
 igcdx=method()
 igcdx(ZZ,ZZ):=(a, b)->(
-if modp(a,b)== 0 then 
-(
-  return {0, 1};
-)
-else 
-(
-  L:= igcdx(b, modp(a,b));
-  return {L#1, L#0-L#1*div(a,b)};
-);
-);
+    (d, x, y) := gcdCoefficients(a, b);
+    {x, y})
 --igcdx(121,23)
 
 
