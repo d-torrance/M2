@@ -180,6 +180,7 @@ document {
 	TO (isPseudoprime, ZZ),
 	TO nextPrime,
 	TO changeBase,
+	TO (inverse, ZZ, ZZ),
 	TO kroneckerSymbol,
         },
     }

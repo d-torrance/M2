@@ -91,6 +91,11 @@ random(ZZ,ZZ) := ZZ => opts -> (min,max) -> (
      )
 isUnit ZZ := x -> x == 1 or x == -1
 
+inverse(ZZ, ZZ) := (m, n) -> (
+    (d, x, y) := gcdCoefficients(m, n);
+    if d != 1 then error "not invertible";
+    x % n)
+
 ZZ & ZZ := ZZ => lookup(symbol &, ZZ, ZZ)
 
 ZZ ^^ ZZ := bitxorfun

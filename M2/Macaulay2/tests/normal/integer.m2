@@ -106,6 +106,16 @@ assert(kroneckerSymbol(0, 0) === 0)
 -- multiplicative
 assert(kroneckerSymbol(6, 7) === kroneckerSymbol(2, 7) * kroneckerSymbol(3, 7))
 
+-------------
+-- inverse --
+-------------
+assert(inverse(3, 7) === 5)
+assert(inverse(2, 5) === 3)
+assert(inverse(6, 7) === 6)
+assert try inverse(2, 6) then false else true
+assert(inverse(-3, 11) === 7)
+assert(inverse(5, 1) === 0)
+
 end
 -- Local Variables:
 -- compile-command: "make -C $M2BUILDDIR/Macaulay2/packages/Macaulay2Doc/test integer.out"
