@@ -79,6 +79,33 @@ assert try powermod(2, -1, 4) else true -- used to crash M2
 for b from 2 to 62 do assert(changeBase("10101", b, b) == "10101")
 assert(changeBase("0xdeadbeef", 0) == 0xdeadbeef)
 
+----------------------
+-- Kronecker symbol --
+----------------------
+
+-- Legendre symbol
+assert(kroneckerSymbol(2, 7) === 1)
+assert(kroneckerSymbol(3, 7) === -1)
+assert(kroneckerSymbol(7, 7) === 0)
+
+-- Jacobi symbol
+assert(kroneckerSymbol(2, 9) === 1)
+assert(kroneckerSymbol(7, 15) === -1)
+assert(kroneckerSymbol(15, 21) === 0)
+
+-- negative
+assert(kroneckerSymbol(2, -7) === 1)
+assert(kroneckerSymbol(-4, -7) === 1)
+
+-- even
+assert(kroneckerSymbol(1, 2) === 1)
+assert(kroneckerSymbol(3, 2) === -1)
+assert(kroneckerSymbol(2, 2) === 0)
+assert(kroneckerSymbol(0, 0) === 0)
+
+-- multiplicative
+assert(kroneckerSymbol(6, 7) === kroneckerSymbol(2, 7) * kroneckerSymbol(3, 7))
+
 end
 -- Local Variables:
 -- compile-command: "make -C $M2BUILDDIR/Macaulay2/packages/Macaulay2Doc/test integer.out"

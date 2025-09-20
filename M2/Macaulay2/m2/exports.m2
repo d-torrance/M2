@@ -861,6 +861,7 @@ export {
 	"keys",
 	"kill",
 	"koszul",
+	"kroneckerSymbol",
 	"last",
 	"lcm",
 	"leadCoefficient",

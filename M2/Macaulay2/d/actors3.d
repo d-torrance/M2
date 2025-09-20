@@ -2435,6 +2435,22 @@ binomial(e:Expr):Expr := (
     else WrongNumArgs(2));
 setupfun("binomial0", binomial);
 
+kroneckerSymbol(e:Expr):Expr := (
+    when e
+    is a:Sequence do (
+	if length(a) == 2 then (
+	    when a.0
+	    is x:ZZcell do (
+		when a.1
+		-- # typical value: kroneckerSymbol, ZZ, ZZ, ZZ
+		is y:ZZcell do toExpr(Ccode(int,
+			"mpz_kronecker(", x.v, ", ", y.v, ")"))
+		else WrongArgZZ(2))
+	    else WrongArgZZ(1))
+	else WrongNumArgs(2))
+    else WrongNumArgs(2));
+setupfun("kroneckerSymbol", kroneckerSymbol);
+
 sequencefun(e:Expr):Expr := (
      when e
      is a:Sequence do e
