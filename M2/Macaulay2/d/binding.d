@@ -869,6 +869,10 @@ export bind(e:ParseTree,dictionary:Dictionary):void := (
      is postfix:Postfix do (
 	  bind(postfix.lhs,dictionary);
 	  bindop(postfix.Operator,dictionary);)
+     is t:Thunk do (
+	  bind(t.Operator, dictionary);
+	  newdict := newLocalDictionary(dictionary);
+	  bind(t.rhs, newdict))
      is ee:Parentheses do bind(ee.contents,dictionary)
      is EmptyParentheses do nothing
      is dummy do nothing

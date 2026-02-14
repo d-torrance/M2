@@ -180,6 +180,7 @@ export convert0(e:ParseTree):Code := (
 	fc := functionCode(convert(a.rhs), a.desc, hash_t(0), pos);
 	fc.hash = hashFromAddress(Expr(fc));
 	Code(fc))
+    is t:Thunk do dummyCode
     is b:Binary do (
 	-- e.g. X.y and X.?y
 	if b.Operator.entry == DotS.symbol

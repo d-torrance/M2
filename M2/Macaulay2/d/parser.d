@@ -219,6 +219,10 @@ export defaultbinary(lhs:ParseTree, token2:Token, file:TokenFile, prec:int, obey
      	  if ret == errorTree then ret else ParseTree(Adjacent(lhs,ret))));
 export postfixop(lhs:ParseTree, token2:Token, file:TokenFile, prec:int, obeylines:bool):ParseTree := (
      accumulate(ParseTree(Postfix(lhs,token2)),file,prec,obeylines));
+export thunkop(oper:Token, file:TokenFile, prec:int, obeylines:bool):ParseTree := (
+     ret := parse(file, oper.word.parse.unaryStrength, obeylines);
+     if ret == errorTree then ret
+     else accumulate(ParseTree(Thunk(oper, ret)), file, prec, obeylines));
 export parse(file:TokenFile,prec:int,obeylines:bool):ParseTree := (
      if prec == nopr then return errorTree;		    -- shouldn't ever happen
      token := gettoken(file,false);
@@ -516,6 +520,7 @@ export treePosition(e:ParseTree):Position := (
     is o:Unary            do combinePositionL(o.Operator.position,   treePosition(o.rhs))
     is o:Binary           do combinePositionC(treePosition(o.lhs),   treePosition(o.rhs), o.Operator.position)
     is o:Postfix          do combinePositionR(treePosition(o.lhs),   o.Operator.position)
+    is t:Thunk            do combinePositionL(t.Operator.position,   treePosition(t.rhs))
     is o:Quote            do combinePositionL(o.Operator.position,   o.rhs.position)
     is o:GlobalQuote      do combinePositionL(o.Operator.position,   o.rhs.position)
     is o:ThreadQuote      do combinePositionL(o.Operator.position,   o.rhs.position)
@@ -557,6 +562,7 @@ export size(e:ParseTree):int := (
      is x:Arrow do Ccode(int,"sizeof(*",x,")") + size(x.lhs) + size(x.rhs) + size(x.desc)
      is x:Unary do Ccode(int,"sizeof(*",x,")") + size(x.rhs) + size(x.Operator)
      is x:Postfix do Ccode(int,"sizeof(*",x,")") + size(x.lhs) + size(x.Operator)
+     is x:Thunk do Ccode(int,"sizeof(*",x,")") + size(x.Operator) + size(x.rhs)
      is x:Quote do Ccode(int,"sizeof(*",x,")") + size(x.rhs) + size(x.Operator)
      is x:GlobalQuote do Ccode(int,"sizeof(*",x,")") + size(x.rhs) + size(x.Operator)
      is x:ThreadQuote do Ccode(int,"sizeof(*",x,")") + size(x.rhs) + size(x.Operator)

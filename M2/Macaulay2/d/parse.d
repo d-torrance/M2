@@ -143,6 +143,7 @@ export LocalQuote := {+Operator:Token, rhs:Token, local:void};
 export Binary := {+lhs:ParseTree, Operator:Token, rhs:ParseTree};
 export Unary  := {+Operator:Token, rhs:ParseTree};
 export Postfix:= {+lhs:ParseTree, Operator:Token};
+export Thunk := {+ Operator:Token, rhs:ParseTree};
 export Parentheses := {+ left:Token, contents:ParseTree, right:Token };
 export EmptyParentheses := {+ left:Token, right:Token };
 export dummy := {+position:Position};
@@ -150,7 +151,7 @@ export dummy := {+position:Position};
 export ParseTree := (
     Token or Parentheses or EmptyParentheses or Adjacent or Arrow
     or Quote or GlobalQuote or ThreadQuote or LocalQuote
-    or Unary or Binary or Postfix or IfThen or IfThenElse
+    or Unary or Binary or Postfix or Thunk or IfThen or IfThenElse
     or Try or TryThen or TryThenElse or TryElse or TryThenDo or TryDo or Catch
     or WhileDo or WhileListDo or WhileList or For
     or New
