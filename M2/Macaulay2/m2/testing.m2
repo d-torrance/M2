@@ -5,16 +5,12 @@ needs "run.m2"
 -----------------------------------------------------------------------------
 -- TestInput
 -----------------------------------------------------------------------------
-TestInput = new SelfInitializingType of HashTable
+TestInput = new SelfInitializingType of Pseudocode
 TestInput.synonym = "test input"
 
-code TestInput := code @@ locate
-toString TestInput := T -> T#"code"
-locate TestInput := T -> T#"location"
 net TestInput := lookup(net, Function)
 precedence TestInput := lookup(precedence, Function)
 editMethod TestInput := editMethod @@ locate
-capture TestInput := opt -> T -> capture(toString T, opt)
 
 -----------------------------------------------------------------------------
 -- TEST
@@ -36,6 +32,13 @@ addTest String := filename -> (
     str := get filename;
     strs := lines str;
     addTest(str, new FilePosition from {filename, 1, 1, #strs, #last strs}))
+addTest Pseudocode := c -> (
+    n := #currentPackage#"test inputs";
+    currentPackage#"test inputs"#n = TestInput {
+	"location" => locate c,
+	"code" => c,
+	"package" => currentPackage,
+	"number" => n})
 -- TODO: support test titles
 
 -----------------------------------------------------------------------------
@@ -47,6 +50,15 @@ checkmsg := (verb, desc) ->
 
 captureTestResult := (desc, teststring, pkg, usermode) -> (
     stdio << flush; -- just in case previous timing information hasn't been flushed yet
+    if instance(teststring, Pseudocode) then (
+	checkmsg("running ", desc);
+	(output, err) := trap value teststring;
+	return (
+	    if err === null then true
+	    else (
+		outf := temporaryFileName() | ".tmp";
+		outf << locate err << ": error: " << err << close;
+		false)));
     if match("no-check-flag", teststring) then (
 	checkmsg("skipping", desc);
 	return true);
@@ -57,7 +69,7 @@ captureTestResult := (desc, teststring, pkg, usermode) -> (
 	checkmsg("capturing", desc);
 	-- TODO: adjust and pass argumentMode, instead. This can be done earlier, too.
 	-- Note: UserMode option of capture is not related to UserMode option of check
-	(err, output) := capture(teststring, PackageExports => pkg, UserMode => false);
+	(err, output) = capture(teststring, PackageExports => pkg, UserMode => false);
 	if err then printerr "capture failed; retrying ..." else return true);
     -- fallback to using an external process
     checkmsg("running", desc);

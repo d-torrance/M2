@@ -311,7 +311,7 @@ bumpPrecedence();
      export leftparen   := parens("(",")",precSpace, precRightParen, precRightParen);
      export leftbrace   := parens("{","}",precSpace, precRightParen, precRightParen);
      parseWORD.precedence = prec; parseWORD.binaryStrength = nopr; parseWORD.unaryStrength = nopr;
-     export TestS          := special("TEST",          unaryop, precSpace, wide);
+     export TestS          := special("TEST",          thunkop, precSpace, wide);
      export timeS          := special("time",          unaryop, precSpace, wide);
      export timingS        := special("timing",        unaryop, precSpace, wide);
      export elapsedTimeS   := special("elapsedTime",   unaryop, precSpace, wide);
