@@ -267,6 +267,10 @@ export functionCode := {+ -- this is called FunctionBody in the top-level
      hash:hash_t,
      position:Position
      };
+export thunkCode := {+
+    Operator:Token,
+    rhs:Code,
+    position:Position};
 export Code := (
     -- when adding or removing classes of core here, also update debugging.dd
      nullCode or realCode or stringCode or integerCode 
@@ -274,7 +278,7 @@ export Code := (
      or globalAssignmentCode or localAssignmentCode 
      or globalSymbolClosureCode or threadSymbolClosureCode or localSymbolClosureCode
      or parallelAssignmentCode or augmentedAssignmentCode or evaluatedCode
-     or unaryCode or binaryCode or ternaryCode or multaryCode or forCode
+     or unaryCode or binaryCode or ternaryCode or multaryCode or thunkCode or forCode
      or sequenceCode or listCode or arrayCode or angleBarListCode or semiCode
      or newCode or newFromCode or newOfCode or newOfFromCode
      or whileDoCode or whileListCode or whileListDoCode

@@ -180,7 +180,6 @@ export convert0(e:ParseTree):Code := (
 	fc := functionCode(convert(a.rhs), a.desc, hash_t(0), pos);
 	fc.hash = hashFromAddress(Expr(fc));
 	Code(fc))
-    is t:Thunk do dummyCode
     is b:Binary do (
 	-- e.g. X.y and X.?y
 	if b.Operator.entry == DotS.symbol
@@ -308,6 +307,7 @@ export convert0(e:ParseTree):Code := (
 	if u.Operator.word == SemicolonW then Code(semiCode(    makeCodeSequence(e, SemicolonW), pos))
 	else Code(unaryCode(u.Operator.entry.unary, convert(u.rhs), pos)))
     is u:Postfix do Code(unaryCode(u.Operator.entry.postfix, convert(u.lhs), pos))
+    is t:Thunk do Code(thunkCode(t.Operator, convert(t.rhs), pos))
     is q:Quote do (
 	  token := q.rhs;
 	  sym := token.entry;

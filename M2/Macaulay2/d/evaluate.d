@@ -1458,6 +1458,7 @@ export evalraw(c:Code):Expr := (
 		    ))
 	  else when c
 	  is u:unaryCode do u.f(u.rhs)
+	  is t:thunkCode do t.Operator.entry.unary(t.rhs)
 	  is b:binaryCode do b.f(b.lhs,b.rhs)
 	  is b:adjacentCode do (
 	       left := eval(b.lhs);

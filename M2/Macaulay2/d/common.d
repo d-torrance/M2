@@ -21,6 +21,7 @@ export codePosition(c:Code):Position := ( -- TODO retire
     is f:threadSymbolClosureCode   do f.position
     is f:localSymbolClosureCode    do f.position
     is f:unaryCode                 do f.position
+    is f:thunkCode                 do f.position
     is f:binaryCode                do f.position
     is f:ternaryCode               do f.position
     is f:multaryCode               do f.position
