@@ -56,15 +56,6 @@ cancelTask(e:Expr):Expr := when e is c:TaskCell do cancelTask(c.body) else Wrong
 -- # typical value: cancelTask, Task, Nothing
 setupfun("cancelTask",cancelTask);
 
-taskCellFinalizer(tc:TaskCell,p:null):void := (
-     -- It is not safe to call any routines that depend on initialization of global variables here,
-     -- because this finalizer may be called early, before all initialization is done.
-     -- It is safe to write to stderr, because we've made output to it not depend on global variables being
-     -- initialized.
-     if taskDone(tc.body) then return;
-     if notify then stderr << "--cancelling inaccessible task " << tc.body.serialNumber << " still running" << endl;
-     when cancelTask(tc.body) is err:Error do (printError(err);) else nothing);
-
 header "#include <signal.h>";
 
 blockingSIGINT() ::= -- this macro and the next one are a matched pair: observe the braces within
@@ -98,10 +89,8 @@ createTask2(fun:Expr,arg:Expr):Expr :=(
      then return NoThreadsError();
      tc := TaskCell(TaskCellBody(nextHash(),nextTaskSerialNumber(),Ccode(taskPointer,"((void *)0)"), false, fun, arg, nullE ));
      blockingSIGINT();
-     -- we are careful not to give the new thread the pointer tc, which we finalize:
      tc.body.task=taskCreate(startup,tc.body);
      endBlockingSIGINT();
-     Ccode(void, "GC_REGISTER_FINALIZER(",tc,",(GC_finalization_proc)",taskCellFinalizer,",0,0,0)");
      Expr(tc));
 
 createTask(e:Expr):Expr := (
@@ -171,10 +160,8 @@ schedule2(fun:Expr,arg:Expr):Expr := (
      then return NoThreadsError();
      tc := TaskCell(TaskCellBody(nextHash(),nextTaskSerialNumber(),Ccode(taskPointer,"((void *)0)"), false, fun, arg, nullE ));
      blockingSIGINT();
-     -- we are careful not to give the new thread the pointer tc, which we finalize:
      tc.body.task=taskCreatePush(startup,tc.body);
      endBlockingSIGINT();
-     Ccode(void, "GC_REGISTER_FINALIZER(",tc,",(GC_finalization_proc)",taskCellFinalizer,",0,0,0)");
      Expr(tc));
 
 schedule1(task:TaskCell):Expr := (

@@ -60,6 +60,8 @@ struct ThreadTask
   pthread_cond_t m_FinishCondition;
   ///Current thread running on
   SupervisorThread* m_CurrentThread;
+  ///GC_malloc_uncollectable anchor; holds m_UserData so the GC keeps the TaskCell alive until the task finishes
+  void* m_GCAnchor;
   ///Wait until the task is done or canceled
   void* waitOn();
 };
@@ -129,10 +131,6 @@ struct ThreadSupervisor
   std::list<ThreadTask*> m_RunningTasks;
   ///list of tasks waiting for dependencies
   std::list<ThreadTask*> m_WaitingTasks;
-  ///list of tasks that are finished
-  std::list<ThreadTask*> m_FinishedTasks;
-  ///list of canceled
-  std::list<ThreadTask*> m_CanceledTasks;
   ///mutex for accessing lists
   pthreadMutex m_Mutex;
   ///new task ready to run

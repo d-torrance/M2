@@ -88,6 +88,11 @@ extern "C" {
     lock_guard<pthreadMutex> lock(task->m_Mutex);
     if(task->m_ReadyToRun)
 	return;
+    // Pin the TaskCell (m_UserData) so the GC cannot collect it until the task finishes.
+    // GC_malloc_uncollectable allocates memory that is never automatically collected but is
+    // still scanned for pointers, so the GC sees the stored TaskCell pointer and keeps it alive.
+    task->m_GCAnchor = GC_malloc_uncollectable(sizeof(void*));
+    *(void**)task->m_GCAnchor = task->m_UserData;
     if(task->m_Dependencies.empty())
       {
 	task->m_ReadyToRun=true;
@@ -211,12 +216,15 @@ extern "C" {
 };
 
 ThreadTask::ThreadTask(const char* name, ThreadTaskFunctionPtr func, void* userData, bool timeLimit, time_t timeLimitSeconds, bool isM2Task):
-  m_Name(name),m_Func(func),m_UserData(userData),m_Result(NULL),m_IsM2Task(isM2Task),m_Done(false),m_Started(false),m_KeepRunning(true),m_ReadyToRun(false),m_Running(false),m_TimeLimit(timeLimit),m_Seconds(timeLimitSeconds),m_CurrentThread(NULL)
+  m_Name(name),m_Func(func),m_UserData(userData),m_Result(NULL),m_IsM2Task(isM2Task),m_Done(false),m_Started(false),m_KeepRunning(true),m_ReadyToRun(false),m_Running(false),m_TimeLimit(timeLimit),m_Seconds(timeLimitSeconds),m_CurrentThread(NULL),m_GCAnchor(nullptr)
 {
    if(pthread_cond_init(&m_FinishCondition,NULL))
     abort();
 }
-ThreadTask::~ThreadTask() {}
+ThreadTask::~ThreadTask()
+{
+  if(m_GCAnchor) GC_free(m_GCAnchor);
+}
 void* ThreadTask::waitOn()
 {
   lock_guard<pthreadMutex> lock(m_Mutex);
@@ -291,16 +299,10 @@ void ThreadSupervisor::_i_finished(struct ThreadTask* task)
 {
   lock_guard<pthreadMutex> supLock(m_Mutex);
   m_RunningTasks.remove(task);
-  if(task->m_KeepRunning)
-    {
-      m_FinishedTasks.push_back(task);
-    }
-  else
-    {
-      m_CanceledTasks.push_back(task);
-    }
+  // Release the anchor so the GC may collect the TaskCell once no other references remain.
+  if(task->m_GCAnchor) { GC_free(task->m_GCAnchor); task->m_GCAnchor = nullptr; }
   if(pthread_cond_broadcast(&task->m_FinishCondition))
-    abort();  
+    abort();
 }
 void ThreadSupervisor::_i_startTask(struct ThreadTask* task, struct ThreadTask* launcher)
 {
