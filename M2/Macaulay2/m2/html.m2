@@ -108,10 +108,12 @@ html Hypertext := x -> (
             {true, false});
         (op, ct) := override(options T, data#false);
         ops := merge(hashTable data#true, op, nullf);
-	scanPairs(ops, (key, val) -> (
-		if val =!= null
-		then attr = " " | key | "=" | format toString val | attr));
-	sequence ct) else x;
+        scanPairs(ops, (key, val) -> (
+                if val === true
+                then attr = " " | key | attr
+                else if not (val === null or val === false)
+                then attr = " " | key | "=" | format toString val | attr));
+        sequence ct) else x;
     pushIndentLevel 1;
     (head, prefix, suffix, tail) := (
 	if instance(x, HypertextVoid) and class x =!= BR
