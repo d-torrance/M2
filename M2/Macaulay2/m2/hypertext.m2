@@ -329,7 +329,6 @@ htmlGlobalAttr = {
     "accesskey",
     "class",
     "contenteditable",
-    --  "data-*", -- at the moment can't handle this
     "dir",
     "draggable",
     "dropzone",

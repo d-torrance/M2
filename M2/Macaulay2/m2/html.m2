@@ -100,8 +100,15 @@ html Hypertext := x -> (
     qname := T.qname;
     attr := "";
     cont := if T.?Options then (
-	(op, ct) := override(options T, toSequence x);
-	scanPairs(op, (key, val) -> (
+        -- data-* attributes are valid HTML5 globals but can't be pre-declared
+        -- in the option table
+        data := partition(
+            o -> instance(o, Option) and match("^data-", o#0),
+            toSequence x,
+            {true, false});
+        (op, ct) := override(options T, data#false);
+        ops := merge(hashTable data#true, op, nullf);
+	scanPairs(ops, (key, val) -> (
 		if val =!= null
 		then attr = " " | key | "=" | format toString val | attr));
 	sequence ct) else x;
