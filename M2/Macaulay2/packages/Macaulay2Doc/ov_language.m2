@@ -937,6 +937,53 @@ document { Key => {"for", "in", "from", "to", "when"},
      EXAMPLE ///for i in "foo" do print i///
      }
 
+doc ///
+  Key
+    symbol lazy
+  Headline
+    create a lazily evaluated expression
+  Usage
+    lazy e
+  Outputs
+    :Thing
+      a lazy value that will evaluate @CODE "e"@ on first access and cache the result
+  Description
+    Text
+      The expression @CODE "lazy e"@ does not evaluate @CODE "e"@ immediately.
+      Instead, evaluation is deferred until the value is first needed (e.g., assigned
+      to a variable and then read, passed to a function, or used in an arithmetic
+      expression).  The result is then cached so that subsequent accesses return the
+      same value without re-evaluating @CODE "e"@.
+    Example
+      x = 0
+      y = lazy (x = x + 1; 42)
+      x
+      y
+      x
+      y
+      x
+    Text
+      In the example above, the side effect @CODE "x = x + 1"@ runs exactly once,
+      when @CODE "y"@ is first read.  Subsequent reads of @CODE "y"@ return the cached
+      value @CODE "42"@ without re-evaluating the expression.
+
+      Lazy values are transparent: arithmetic, method dispatch, @TO "class"@,
+      and @TO "toString"@ all force the lazy value automatically.
+    Example
+      2 + lazy 3
+      class lazy "hello"
+    Text
+      Lazy values may also be stored in lists without being forced at construction time.
+    Example
+      x = 0
+      t = {lazy (x = x + 1; 42)}
+      x
+      t#0
+      x
+  SeeAlso
+    "memoize"
+///
+
 document {
      Key => "local variables in a function",
      "A local variable in a function is one that is not visible to

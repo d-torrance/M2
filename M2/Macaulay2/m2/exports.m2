@@ -871,6 +871,7 @@ export {
 	"kill",
 	"koszul",
 	"last",
+        "lazy",
 	"lcm",
 	"leadCoefficient",
 	"leadComponent",

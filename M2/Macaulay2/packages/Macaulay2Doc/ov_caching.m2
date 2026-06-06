@@ -29,6 +29,7 @@ Node
   Subnodes
     cache
     memoize
+    symbol lazy
     status
 
 Node

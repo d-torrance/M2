@@ -52,7 +52,10 @@ equal(x:HashTable,y:HashTable):Expr := (
      True);
 
 export equal(lhs:Expr,rhs:Expr):Expr := (
-     if lhs == rhs then True else 
+     if lhs == rhs then return True;
+     lhsf := forceLazyPointer(lhs);
+     rhsf := forceLazyPointer(rhs);
+     if lhsf != lhs || rhsf != rhs then return equal(lhsf, rhsf);
      when lhs
      is Error do lhs
      is x:List do (
@@ -273,6 +276,7 @@ export equal(lhs:Expr,rhs:Expr):Expr := (
 	 when rhs
 	 is y:mutexCell do if x == y then True else False
 	 else False)
+     is LazyExpr do False -- unreachable: lhs was forced above
      );
 
 -- Local Variables:

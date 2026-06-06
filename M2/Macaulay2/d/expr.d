@@ -231,6 +231,8 @@ globalFrame.values.dummySymbolFrameIndex = Expr(dummySymbolClosure);
 export dummyCode := Code(nullCode());
 export NullCode := Code(nullCode());
 export dummyPseudocodeClosure := PseudocodeClosure(dummyFrame,dummyCode);
+dummyforceLazy(e:Expr):Expr := ( Ccode(void,"(void)",e); nullE );
+export forceLazyPointer := dummyforceLazy;
 export dummyToken   := Token(
      Word("-*dummy token*-",TCnone,hash_t(0),newParseinfo()),
      dummyPosition,

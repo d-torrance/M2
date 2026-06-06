@@ -944,11 +944,12 @@ export applyES(f:Expr,v:Sequence):Expr := (
      else buildErrorPacket("expected a function"));
 
 
+forceLazy(e:Expr):Expr;
 --Apply an Expr f to Expr e
 export applyEE(f:Expr,e:Expr):Expr := (
      when f
-     is ff:CompiledFunction do ff.fn(e)
-     is ff:CompiledFunctionClosure do ff.fn(e,ff.env)
+     is ff:CompiledFunction do ff.fn(forceLazy(e))
+     is ff:CompiledFunctionClosure do ff.fn(forceLazy(e),ff.env)
      is c:FunctionClosure do (
 	  when e
 	  is v:Sequence do applyFCS(c,v)
@@ -961,8 +962,8 @@ export applyEE(f:Expr,e:Expr):Expr := (
 export applyEEE(g:Expr,e0:Expr,e1:Expr):Expr := (
      -- was simply apply(f,Expr(Sequence(e0,e1)))
      when g
-     is ff:CompiledFunction do ff.fn(Expr(Sequence(e0,e1)))
-     is ff:CompiledFunctionClosure do ff.fn(Expr(Sequence(e0,e1)),ff.env)
+     is ff:CompiledFunction do ff.fn(Expr(Sequence(forceLazy(e0),forceLazy(e1))))
+     is ff:CompiledFunctionClosure do ff.fn(Expr(Sequence(forceLazy(e0),forceLazy(e1))),ff.env)
      is s:SpecialExpr do applyEEE(s.e,e0,e1)
      is c:FunctionClosure do (
 	  model := c.model;
@@ -1030,8 +1031,8 @@ export applyEEE(g:Expr,e0:Expr,e1:Expr):Expr := (
 export applyEEEE(g:Expr,e0:Expr,e1:Expr,e2:Expr):Expr := (
      -- was simply apply(f,Expr(Sequence(e0,e1,e2)));
      when g
-     is ff:CompiledFunction do ff.fn(Expr(Sequence(e0,e1,e2)))
-     is ff:CompiledFunctionClosure do ff.fn(Expr(Sequence(e0,e1,e2)),ff.env)
+     is ff:CompiledFunction do ff.fn(Expr(Sequence(forceLazy(e0),forceLazy(e1),forceLazy(e2))))
+     is ff:CompiledFunctionClosure do ff.fn(Expr(Sequence(forceLazy(e0),forceLazy(e1),forceLazy(e2))),ff.env)
      is s:SpecialExpr do applyEEEE(s.e,e0,e1,e2)
      is c:FunctionClosure do (
 	  model := c.model;
@@ -1102,9 +1103,13 @@ export unarymethod(rhs:Code,methodkey:SymbolClosure):Expr := (
      right := eval(rhs);
      when right is Error do right
      else (
-	  method := lookup(Class(right),Expr(methodkey),methodkey.symbol.hash);
-	  if method == nullE then MissingMethod(methodkey)
-	  else applyEE(method,right)));
+	  rightf := forceLazy(right);
+	  if rightf != right
+	  then methodkey.symbol.unary(Code(evaluatedCode(rightf,dummyPosition)))
+	  else (
+	       method := lookup(Class(rightf),Expr(methodkey),methodkey.symbol.hash);
+	       if method == nullE then MissingMethod(methodkey)
+	       else applyEE(method,rightf))));
 export binarymethod(lhs:Code,rhs:Code,methodkey:SymbolClosure):Expr := (
      left := eval(lhs);
      when left is Error do left
@@ -1688,12 +1693,17 @@ export evalraw(c:Code):Expr := (
 		    while nd > 0 do ( nd = nd - 1; f = f.outerFrame );
 		    );
 	       if r.frameindex>=length(f.values) then buildErrorPacket("frame error")
-	       else return f.values.(r.frameindex))
-	  is r:globalMemoryReferenceCode do return globalFrame.values.(r.var.frameindex)
-	  is r:threadMemoryReferenceCode do return (
+	       else (
+		    v := f.values.(r.frameindex);
+		    forceLazy(v)))
+	  is r:globalMemoryReferenceCode do (
+	       v := globalFrame.values.(r.var.frameindex);
+	       forceLazy(v))
+	  is r:threadMemoryReferenceCode do (
 	       i := r.var.frameindex;
 	       v := threadFrame.values;
-	       if i < length(v) then v.i else nullE)
+	       val := if i < length(v) then v.i else nullE;
+	       forceLazy(val))
 	  is x:localAssignmentCode do (
 	       newvalue := eval(x.rhs);
 	       when newvalue is Error do return newvalue 
@@ -1852,7 +1862,22 @@ shieldfun(a:Code):Expr := (
 	       exit(1);
 	       );
      	  ret));
-setupop(shieldS,shieldfun);     
+setupop(shieldS,shieldfun);
+
+lazyFun(c:Code):Expr := Expr(LazyExpr(noRecycle(localFrame), c, dummyExpr));
+setupop(lazyS,lazyFun);
+
+export forceLazy(e:Expr):Expr := (
+     when e is le:LazyExpr do (
+	  if le.result != dummyExpr then le.result
+	  else (
+	       saveLocalFrame := localFrame;
+	       localFrame = le.frame;
+	       result := eval(le.code);
+	       localFrame = saveLocalFrame;
+	       le.result = result;
+	       result))
+     else e);
 
 returnFun(a:Code):Expr := (
      e := if a == dummyCode then nullE else eval(a);
@@ -2277,19 +2302,32 @@ combine(e:Expr):Expr := (
 setupfun("combine",combine);
 
 export unarymethod(right:Expr,methodkey:SymbolClosure):Expr := (
-     method := lookup(Class(right),Expr(methodkey),methodkey.symbol.hash);
-     if method == nullE then MissingMethod(methodkey)
-     else applyEE(method,right));
+     rightf := forceLazy(right);
+     if rightf != right
+     then methodkey.symbol.unary(Code(evaluatedCode(rightf,dummyPosition)))
+     else (
+	  method := lookup(Class(rightf),Expr(methodkey),methodkey.symbol.hash);
+	  if method == nullE then MissingMethod(methodkey)
+	  else applyEE(method,rightf)));
 
 export binarymethod(left:Expr,right:Expr,methodkey:SymbolClosure):Expr := (
-     method := lookupBinaryMethod(Class(left),Class(right),Expr(methodkey),methodkey.symbol.hash);
-     if method == nullE then MissingMethodPair(methodkey,left,right)
-     else applyEEE(method,left,right));
+     leftf := forceLazy(left);
+     rightf := forceLazy(right);
+     if leftf != left || rightf != right
+     then methodkey.symbol.binary(
+	  Code(evaluatedCode(leftf,dummyPosition)),
+	  Code(evaluatedCode(rightf,dummyPosition)))
+     else (
+	  method := lookupBinaryMethod(Class(leftf),Class(rightf),Expr(methodkey),methodkey.symbol.hash);
+	  if method == nullE then MissingMethodPair(methodkey,leftf,rightf)
+	  else applyEEE(method,leftf,rightf)));
 
 export binarymethod(left:Expr,right:Expr,methodkey:Expr,methodkeyname:string):Expr := (
-     method := lookupBinaryMethod(Class(left),Class(right),methodkey,hash(methodkey));
-     if method == nullE then MissingMethodPair(methodkeyname,left,right)
-     else applyEEE(method,left,right));
+     leftf := forceLazy(left);
+     rightf := forceLazy(right);
+     method := lookupBinaryMethod(Class(leftf),Class(rightf),methodkey,hash(methodkey));
+     if method == nullE then MissingMethodPair(methodkeyname,leftf,rightf)
+     else applyEEE(method,leftf,rightf));
 
 AssignElemFun = assignelemfun;
 setup(EqualS,AssignElemFun);
@@ -2301,6 +2339,7 @@ export notFun(a:Expr):Expr := if a == True then False else if a == False then Tr
 -- to evaluate methods in hashtables.dd before it is defined.
 applyEEpointer = applyEE;
 applyEEEpointer = applyEEE;
+forceLazyPointer = forceLazy;
 
 -- Local Variables:
 -- compile-command: "echo \"make: Entering directory \\`$M2BUILDDIR/Macaulay2/d'\" && make -C $M2BUILDDIR/Macaulay2/d evaluate.o "

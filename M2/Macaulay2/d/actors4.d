@@ -979,6 +979,7 @@ tostringfun(e:Expr):Expr := (
      is Net do toExpr("<<net>>")
      is PseudocodeClosure do toExpr("<<pseudocode closure>>")
      is Pseudocode do toExpr("<<pseudocode>>")
+     is le:LazyExpr do tostringfun(forceLazyPointer(Expr(le)))
      is functionCode do toExpr("<<a function body>>")
      is CompiledFunction do toExpr("<<a compiled function>>")
      is CompiledFunctionClosure do toExpr("<<a compiled function closure>>")

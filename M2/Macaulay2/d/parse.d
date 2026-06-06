@@ -280,6 +280,7 @@ export Code := (
      );
 export PseudocodeClosure := {+ frame:Frame, code:Code };
 export Pseudocode := {+ code:Code };
+export LazyExpr := {+ frame:Frame, code:Code, result:Expr };
 
 export CompiledFunction        := {+ fn:function(Expr):Expr,          hash:hash_t };
 export CompiledFunctionBody    := {+ fn:function(Expr,Sequence):Expr }; -- TODO: compute hash
@@ -374,6 +375,7 @@ export Expr := (
      Boolean or
      PseudocodeClosure or
      Pseudocode or
+     LazyExpr or
      CompiledFunction or
      CompiledFunctionBody or
      CompiledFunctionClosure or

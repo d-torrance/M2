@@ -7,6 +7,7 @@ header "#include <cassert>";
 
 -- applyEE and applyEEE are not defined until evaluate.d,
 -- so we use pointers and populate them later.
+-- forceLazyPointer is declared in expr.d for broader accessibility.
 dummyapplyEE(g:Expr,e:Expr):Expr := (
     Ccode(void, "(void)", g);
     Ccode(void, "(void)", e);
@@ -370,8 +371,8 @@ export lookup1(object:HashTable,key:Expr):Expr := lookup1(object,key,hash(key));
 -- lookup a key in the hash table and either return the value or an error packet if not found
 export lookup1force(object:HashTable,key:Expr,keyhash:hash_t):Expr := (
     result := lookup1(object, key, keyhash);
-    if result != notfoundE then result
-    else KeyNotFound("hash table", key));
+    if result == notfoundE then return KeyNotFound("hash table", key);
+    forceLazyPointer(result));
 export lookup1force(object:HashTable,key:Expr):Expr := lookup1force(object,key,hash(key));
 
 -- query a key in the hash table and report whether it is found or not
@@ -840,10 +841,7 @@ export ArrayIndexOutOfBounds(i:int, n:int):Expr := (
 getvalue(x:Sequence,i:int):Expr := (
      if i < -length(x) || i >= length(x)
      then ArrayIndexOutOfBounds(i, length(x) - 1)
-     else (
-	  if i < 0
-	  then x.(length(x) + i)
-	  else x.i));
+     else forceLazyPointer(if i < 0 then x.(length(x) + i) else x.i));
 export subvalue(left:Expr,right:Expr):Expr := (
      -- don't change this without changing subvalueQ below
      -- # typical value: symbol #, Sequence, ZZ, Thing
