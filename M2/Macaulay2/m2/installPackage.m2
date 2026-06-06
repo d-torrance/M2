@@ -452,6 +452,60 @@ makeTableOfContents := (pkg, verboseLog) -> (
 	       }
 	  } << endl << close)
 
+-- Add id= attributes to <h2>/<h3> headings in an HTML string.
+-- Returns (modified html string, MutableList of (level, id, innerHtml) triples).
+-- M2's html renderer emits each heading on its own line, so a line scan suffices.
+tagPageHeadings := htmlStr -> (
+    slugCounts := new MutableHashTable;
+    headings   := new MutableList;
+    makeId := inner -> (
+	s := replace("[^a-z0-9]+", "-", toLower replace("<[^>]*>", "", inner));
+	s = replace("(^-+|-+$)", "", s);
+	if #s == 0 then s = "section";
+	n := (slugCounts#s = (slugCounts#s ?? 0) + 1);
+	if n > 1 then s | "-" | toString n else s);
+    tagged := demark("\n", apply(separate("\n", htmlStr), line -> (
+	    m := regex("<(h[23])([^>]*)>(.*)</(h[23])>", line);
+	    if m === null or match("id=", substring(m#2, line)) then line
+	    else (
+		tag   := substring(m#1, line);
+		attrs := substring(m#2, line);
+		inner := substring(m#3, line);
+		id    := makeId inner;
+		headings#(#headings) = (if tag === "h2" then 2 else 3, id, inner);
+		substring(0, m#0#0, line) |
+		"<" | tag | " id=\"" | id | "\"" | attrs | ">" |
+		inner | "</" | tag | ">" |
+		substring(m#0#0 + m#0#1, line)))));
+    (tagged, headings))
+
+-- Build a nested UL from (level, id, innerHtml) heading triples.
+-- h2 items are top-level; h3 items nest under the preceding h2.
+makeHeadingSidebar := headings -> (
+    if #headings == 0 then return DIV {};
+    items := new MutableList;
+    sub   := new MutableList;
+    curH2 := null;
+    scan(headings, h -> (
+	    level := h#0;
+	    id    := h#1;
+	    inner := h#2;
+	    link  := HREF { "#" | id, replace("<[^>]*>", "", inner) };
+	    if level == 2 then (
+		if curH2 =!= null then (
+		    items#(#items) = LI nonnull {
+			curH2,
+			if #sub > 0 then UL apply(toList sub, s -> LI s)};
+		    sub = new MutableList);
+		curH2 = link)
+	    else if curH2 =!= null then sub#(#sub) = link
+	    else items#(#items) = LI link));
+    if curH2 =!= null then
+	items#(#items) = LI nonnull {
+	    curH2,
+	    if #sub > 0 then UL apply(toList sub, s -> LI s)};
+    if #items == 0 then DIV {} else UL toList items)
+
 installHTML := (pkg, installPrefix, installLayout, verboseLog, rawDocumentationCache, opts) -> (
     topDocumentTag := makeDocumentTag(pkg#"pkgname", Package => pkg);
     nodes := packageTagList(pkg, topDocumentTag);
@@ -465,6 +519,7 @@ installHTML := (pkg, installPrefix, installLayout, verboseLog, rawDocumentationC
     (installPrefix | htmlDirectory | ".Certification") << toExternalString pkg.Options.Certification << close;
     (installPrefix | htmlDirectory | ".Headline") << pkg.Options.Headline << close;
 
+    pkgTOChtml := html toDoc unbag pkg#"table of contents";
     scan(nodes, tag -> if not isUndocumented tag then (
 	    currentDocumentTag = tag; -- for debugging purposes
 	    fkey := format tag;
@@ -472,12 +527,17 @@ installHTML := (pkg, installPrefix, installLayout, verboseLog, rawDocumentationC
 	    if isSecondaryTag tag
 	    or fileExists fn and fileLength fn > 0 and not opts.RemakeAllDocumentation and rawDocumentationCache#?fkey then return;
 	    verboseLog("making html page for ", toString tag);
+	    (taggedHtml, headings) := tagPageHeadings html fetchProcessedDocumentation(pkg, fkey);
 	    fn << html validate HTML {
 		defaultHEAD {fkey, commentize headline fkey},
 		BODY {
 		    buttonBar tag,
 		    HR{},
-		    fetchProcessedDocumentation(pkg, fkey)
+		    DIV { "id" => "page-layout",
+			DIV { "id" => "sidebar-left", LITERAL pkgTOChtml },
+			DIV { "id" => "main-content", LITERAL taggedHtml },
+			DIV { "id" => "sidebar-right", makeHeadingSidebar headings }
+			}
 		    }
 		} << endl << close));
 
