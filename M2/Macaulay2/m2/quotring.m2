@@ -108,11 +108,12 @@ ZZp Ideal := opts -> (I) -> (
       lift(S,QQ) := opts -> liftZZmodQQ;
 	  S))
 
-initializeEngineLinearAlgebra = (R) -> R.hasEngineLinearAlgebra = true
+initializeEngineLinearAlgebra = (R) -> (
+    R.hasEngineLinearAlgebra = true;
+    R.determinant = basicDet)
 
 isBasicMatrix Matrix := (f) -> isFreeModule source f and isFreeModule target f
 basicDet Matrix := (f) -> (
-    if not isBasicMatrix f then error "expected a matrix with free source and target";
     m := mutableMatrix(f, Dense=>true);
     promote(rawLinAlgDeterminant raw m, ring f) -- use promote to work with real and complex fields
     )
@@ -131,6 +132,9 @@ basicRank Matrix := (f) -> (
 
 initializeEngineLinearAlgebra QQ
 initializeEngineLinearAlgebra InexactNumber' -- for RR/CC/RRi/CCi
+
+-- ZZ only partially has engine linear algebra
+ZZ.determinant = basicDet
 
 -----------------------------------------------------------------------------
 -- Main quotient ring constructor

@@ -171,24 +171,25 @@ pfaffian Matrix := M -> (
 -- trace and determinant
 -----------------------------------------------------------------------------
 
+assertBasicAndSquare = f -> (
+    if not isBasicMatrix f
+    then error "expected a matrix over free modules";
+    if numRows f =!= numColumns f
+    then error "expected a square matrix")
+
 trace = method()
 trace Matrix := RingElement => f -> (
-     if rank source f != rank target f
-     or not isFreeModule source f
-     or not isFreeModule target f
-     then error "expected a square matrix";
-     sum(rank source f, i -> f_(i,i)))
+    assertBasicAndSquare f;
+    sum(numRows f, i -> f_(i,i)))
 
 -- declared in mutablemat.m2
 determinant Matrix := RingElement => opts -> f -> (
-     if rank source f != rank target f
-     or not isFreeModule source f
-     or not isFreeModule target f
-     then error "expected a square matrix";
-     if hasEngineLinearAlgebra ring f and isBasicMatrix f and numRows f === numColumns f then
-       basicDet f
-     else 
-       (exteriorPower(numgens source f, f, opts))_(0,0))
+    assertBasicAndSquare f;
+    if (
+        opts.Strategy === null and
+        (d := lookup(symbol determinant, ring f)) =!= null)
+    then d f
+    else (exteriorPower(numColumns f, f, opts))_(0,0))
 
 -- TODO: permanent
 -- TODO: immanant
