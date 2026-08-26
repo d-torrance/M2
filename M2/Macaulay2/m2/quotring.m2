@@ -108,8 +108,7 @@ ZZp Ideal := opts -> (I) -> (
       lift(S,QQ) := opts -> liftZZmodQQ;
 	  S))
 
-initializeEngineLinearAlgebra = method()
-initializeEngineLinearAlgebra Ring := (R) -> R#"EngineLinearAlgebra" = true
+initializeEngineLinearAlgebra = (R) -> R.hasEngineLinearAlgebra = true
 
 isBasicMatrix Matrix := (f) -> isFreeModule source f and isFreeModule target f
 basicDet Matrix := (f) -> (
@@ -131,6 +130,7 @@ basicRank Matrix := (f) -> (
     )
 
 initializeEngineLinearAlgebra QQ
+initializeEngineLinearAlgebra InexactNumber' -- for RR/CC/RRi/CCi
 
 -----------------------------------------------------------------------------
 -- Main quotient ring constructor
