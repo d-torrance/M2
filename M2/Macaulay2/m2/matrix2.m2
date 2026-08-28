@@ -189,32 +189,52 @@ complement Matrix := Matrix => (f) -> (
 -- mingens and trim
 -----------------------------------------------------------------------------
 
+mingb = m -> gb(m,
+                StopWithMinimalGenerators => true,
+                Syzygies => false,
+                ChangeMatrix => false)
+
 -- the method is declared in gb.m2
--- TODO: the strategies should be separated
 mingens Ideal  := Matrix => opts -> I -> mingens(module I, opts)
-mingens Module := Matrix => opts -> M -> M.cache.mingens ??= if isFreeModule M then generators M else tryHooks(
-    (mingens, Module), (opts, M), (opts, M) -> (
-	if opts.Strategy === null then opts = opts ++ { Strategy => Complement };
- 	  mingb := m -> gb (m, StopWithMinimalGenerators=>true, Syzygies=>false, ChangeMatrix=>false);
-	  zr := f -> if f === null or f == 0 then null else f;
-	  F := ambient M;
-	  epi := g -> -1 === rawGBContains(g, rawIdentity(raw F,0));
-	  if M.?generators then (
-	       if M.?relations then (
-		    if opts.Strategy === Complement and isHomogeneous M and isAffineRing ring M then (
-			 c := mingens mingb fullgens M;
-			 c * complement(M.relations // c))
-		    else (
-			 tot := mingb fullgens M;
-		    	 rel := mingb(M.relations);
-		    	 mingens mingb (mingens tot % rel)))
-	       else mingens mingb M.generators)
-	  else (
-	       if M.?relations then (
-		    if opts.Strategy === Complement and isHomogeneous M.relations then (
-			 complement M.relations)
-		    else mingens mingb (id_F % mingb(M.relations)))
-	       else id_F)))
+mingens Module := Matrix => opts -> M -> M.cache#(symbol mingens => opts) ??= (
+    runHooks((mingens, Module), M, opts) ??
+    error("no applicable strategy for finding minimal generators of ", M))
+
+addHook((mingens, Module),
+        M -> (
+            if isField ultimate(coefficientRing, ring M)
+            then (
+                if M.?generators then (
+                    if M.?relations then (
+                        tot := mingb fullgens M;
+                        rel := mingb(M.relations);
+                        mingens mingb (mingens tot % rel))
+                    else mingens mingb M.generators)
+                else (
+                    F := ambient M;
+                    if M.?relations then mingens mingb(id_F % mingb(M.relations))
+                    else id_F))),
+        Strategy => Inhomogeneous)
+
+addHook((mingens, Module),
+        M -> (
+            if (isHomogeneous M and
+                isField ultimate(coefficientRing, ring M) and
+                complementOkay ring M)
+            then (
+                if M.?generators then (
+                    if M.?relations then (
+                        c := mingens mingb fullgens M;
+                        c * complement(M.relations // c))
+                    else mingens mingb M.generators)
+                else (
+                    if M.?relations then complement M.relations
+                    else id_(ambient M)))),
+        Strategy => Complement)
+
+addHook((mingens, Module),
+        M -> if isFreeModule M then generators M,
+        Strategy => isFreeModule)
 
 trim = method (Options => { Strategy => null -* TODO: add DegreeLimit => {} *-})
 trim Ring         := Ring => o -> identity
