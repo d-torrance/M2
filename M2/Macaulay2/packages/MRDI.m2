@@ -250,7 +250,8 @@ addSaveMethod(GaloisField,
 addSaveMethod(PolynomialRing,
     coefficientRing,
     R -> hashTable {
-	"variables" => toString \ gens R},
+        "variables" => toString \ gens R,
+        "degrees" => degrees R},
     UseID => true)
 
 addSaveMethod(RingElement,
@@ -419,7 +420,8 @@ addLoadMethod("GaloisField",
                       f := params.Instance data;
                       GF(ring f / f))))
 addLoadMethod("PolynomialRing",
-              (params, data) -> params.Type[Variables => data#"variables"])
+              (params, data) -> params.Type[Variables => data#"variables",
+                                            Degrees => apply(data#"degrees", deg -> value \ deg)])
 
 -- RingElement is a catch-all instance type for a bunch of different rings
 loadRingElement = method()
