@@ -907,6 +907,8 @@ fi
 if test -d /opt/homebrew/include/cddlib
 then CPPFLAGS="$CPPFLAGS -I/opt/homebrew/include/cddlib"
 fi
+AS_IF([test "x$PORT" != xfalse],
+    [M2_ADD_FLAG([$PORT_PREFIX/include/cddlib], [CPPFLAGS], [-I], [ ])])
 AC_LANG(C)
 AC_CHECK_HEADER(cdd.h,,[ AC_MSG_RESULT([[cddlib not found, will build]])
 			     BUILD_cddlib=yes],
