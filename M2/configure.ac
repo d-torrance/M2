@@ -546,6 +546,7 @@ dnl Check for openmp and fail if it cannot be found.
 dnl This is required for building the library csdp and good for building the library normaliz
 AC_LANG(C++)
 M2_BREW_ADD_FLAGS([libomp]) # keg-only
+M2_PORT_ADD_FLAGS([lib/libomp], [include/libomp])
 M2_OPENMP
 if test "$ac_cv_prog_cxx_openmp" = unsupported
    then AC_MSG_ERROR([OpenMP does not work, use a compiler that supports OpenMP])
