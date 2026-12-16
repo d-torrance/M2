@@ -18,6 +18,7 @@ m4_include(m4/ax_boost_regex.m4)
 m4_include(m4/m2_blas.m4)
 m4_include(m4/m2_lapack.m4)
 m4_include(m4/ax_check_compile_flag.m4)
+m4_include(m4/m2_package_managers.m4)
 
 dnl define(TO_UPPER,[translit($1, [a-z], [A-Z])])
 
@@ -347,25 +348,7 @@ AC_SUBST(SIZEOF_LONG,$ac_cv_sizeof_long)
 dnl Check for Homebrew packages
 
 AC_CHECK_PROGS([BREW], [brew], [false])
-
-dnl BREW_ADD_FLAG([FORMULA], [DIR], [FLAG], [PREFIX], [SEPARATOR])
-dnl adds PREFIX$(brew --prefix FORMULA)/DIR (if it exists) to FLAG,
-dnl separated by SEPARATOR
-AC_DEFUN([BREW_ADD_FLAG],
-    [AS_IF([test "x$BREW" = xbrew -a -d $($BREW --prefix $1)/$2],
-         [$3="${$3+$$3$5}$4$($BREW --prefix $1)/$2"])])
-
-dnl BREW_ADD_FLAGS([FORMULA])
-dnl adds:
-dnl -L$(brew --prefix FORMULA)/lib to LDFLAGS,
-dnl -I$(brew --prefix FORMULA)/include to CPPFLAGS, and
-dnl $(brew --prefix)/lib/pkgconfig to PKG_CONFIG_PATH
-AC_DEFUN([BREW_ADD_FLAGS],
-    [BREW_ADD_FLAG([$1], [lib],           [LDFLAGS],         [-L], [ ])
-     BREW_ADD_FLAG([$1], [include],       [CPPFLAGS],        [-I], [ ])
-     BREW_ADD_FLAG([$1], [lib/pkgconfig], [PKG_CONFIG_PATH], [],   [:])])
-
-BREW_ADD_FLAGS
+M2_BREW_ADD_FLAGS
 
 export PKG_CONFIG_PATH
 
@@ -559,7 +542,7 @@ AC_COMPILE_IFELSE([AC_LANG_SOURCE([
 dnl Check for openmp and fail if it cannot be found.
 dnl This is required for building the library csdp and good for building the library normaliz
 AC_LANG(C++)
-BREW_ADD_FLAGS([libomp]) # keg-only
+M2_BREW_ADD_FLAGS([libomp]) # keg-only
 M2_OPENMP
 if test "$ac_cv_prog_cxx_openmp" = unsupported
    then AC_MSG_ERROR([OpenMP does not work, use a compiler that supports OpenMP])
@@ -1279,7 +1262,7 @@ fi
 AC_LANG(C)
 AC_SEARCH_LIBS(tgoto,curses tinfo ncurses,,AC_MSG_ERROR([[not found: library containing symbol tgoto; tried libcurses, libncurses, and libtinfo)]]))
 if test $BUILD_readline = no
-then BREW_ADD_FLAGS([readline]) # keg-only
+then M2_BREW_ADD_FLAGS([readline]) # keg-only
      AC_CHECK_HEADER(readline/readline.h,,BUILD_readline=yes)
 fi
 if test $BUILD_readline = no
@@ -1560,7 +1543,7 @@ AS_IF([test "x$with_fplll" = "xyes"],
 SINGULARLIBS="-lfactory  "
 if test $BUILD_factory = no
 then
-    BREW_ADD_FLAGS([factory]) # keg-only
+    M2_BREW_ADD_FLAGS([factory]) # keg-only
     AC_MSG_CHECKING([whether factory library is installed])
     FACTORY_MINVERSION=4.2.0
     if $PKG_CONFIG --exists "factory >= $FACTORY_MINVERSION"
