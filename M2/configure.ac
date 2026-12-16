@@ -345,10 +345,13 @@ AC_SUBST(SIZEOF_INT_P,$ac_cv_sizeof_int_p)
 AC_CHECK_SIZEOF([long])
 AC_SUBST(SIZEOF_LONG,$ac_cv_sizeof_long)
 
-dnl Check for Homebrew packages
+dnl Check for Homebrew and MacPorts packages
 
 AC_CHECK_PROGS([BREW], [brew], [false])
+AC_PATH_PROG([PORT], [port], [false])
+AS_IF([test "x$PORT" != xfalse], [PORT_PREFIX=$(dirname $(dirname $PORT))])
 M2_BREW_ADD_FLAGS
+M2_PORT_ADD_FLAGS
 
 export PKG_CONFIG_PATH
 
