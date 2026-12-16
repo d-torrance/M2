@@ -1317,7 +1317,8 @@ AS_IF([test $ENABLE_TBB = yes],
         [whether the tbb library has been enabled by the builder])
      AC_LANG([C++])
      AS_IF([test $BUILD_tbb = no],
-        [AC_CHECK_HEADER([tbb/tbb.h],
+        [M2_PORT_ADD_FLAGS([libexec/tbb/lib], [libexec/tbb/include])
+         AC_CHECK_HEADER([tbb/tbb.h],
            [AC_SEARCH_LIBS([TBB_runtime_interface_version], [tbb],
                [AC_MSG_CHECKING([for tbb version])
                 AC_RUN_IFELSE(
