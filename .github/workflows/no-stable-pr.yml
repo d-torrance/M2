@@ -1,15 +1,23 @@
-name: Block PRs targeting stable
+name: Retarget PRs from stable to development
 
 on:
-  pull_request:
+  pull_request_target:
+    types: [ opened, edited, reopened ]
     branches: [ stable ]
 
+permissions:
+  pull-requests: write
+
 jobs:
-  block:
+  retarget:
     if: github.repository == 'Macaulay2/M2'
     runs-on: ubuntu-latest
     steps:
-      - name: Fail
+      - name: Change base to development
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
         run: |
-          echo "::error::Pull requests targeting the 'stable' branch are not accepted. Please target 'development' instead."
-          exit 1
+          gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --base development
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body \
+            "Pull requests aren't accepted against \`stable\`, so this one has been retargeted to \`development\`."
