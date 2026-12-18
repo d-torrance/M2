@@ -711,18 +711,36 @@ AC_ARG_WITH([system-gc],
     [],
     [with_system_gc=$with_system_libs])
 
+dnl GC_LIBS is for programs like scc1 that only need gc, not all of LIBS
+GC_LIBS=-lgc
 AS_IF([test "x$with_system_gc" = xyes],
-    [AC_MSG_CHECKING(whether package bdw-gc is provided)
+    [AC_MSG_CHECKING(for bdw-gc pkg-config module)
+dnl FreeBSD provides the thread-enabled gc separately as bdw-gc-threaded
+     GC_PC=
+     for pc in bdw-gc-threaded bdw-gc
+     do if $PKG_CONFIG --exists $pc
+        then GC_PC=$pc
+             break
+        fi
+     done
+     if test -n "$GC_PC"
+     then AC_MSG_RESULT($GC_PC)
+          CPPFLAGS="`$PKG_CONFIG --cflags-only-I $GC_PC | sed -e 's=^-I/=-isystem /=g' -e 's= -I/= -isystem /=g'` $CPPFLAGS"
 dnl Note: we don't include -lgccpp below, because linking with that library is what replaces ::new and friends with GC_MALLOC_UNCOLLECTABLE and friends:
-     if [ pkg-config --exists bdw-gc ]
-     then AC_MSG_RESULT(yes)
-          CPPFLAGS="`pkg-config --cflags-only-I bdw-gc | sed -e 's=^-I/=-isystem /=g' -e 's= -I/= -isystem /=g'` $CPPFLAGS"
-          dnl should probably use `pkg-config --libs bdw-gc` here instead
-          FOUND_gc=yes
+          GC_LIBS="`$PKG_CONFIG --libs $GC_PC`"
+          LIBS="$GC_LIBS $LIBS"
+          AC_MSG_CHECKING(whether bdw-gc supports threads)
+          AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#define GC_THREADS 1
+#include <gc/gc.h>]])],
+              [AC_MSG_RESULT(yes)
+               FOUND_gc=yes],
+              [AC_MSG_RESULT(no)
+               AC_MSG_ERROR([system bdw-gc was built without thread support])])
      else AC_MSG_RESULT(no)
           BUILD_gc=yes
      fi],
     [BUILD_gc=yes])
+AC_SUBST(GC_LIBS)
 
 if test $BUILD_gc = yes
 then BUILTLIBS="-lgc -lpthread $BUILTLIBS"
@@ -1958,6 +1976,7 @@ AC_MSG_NOTICE([using RANLIB            = $RANLIB])
 AC_MSG_NOTICE([using LDFLAGS           = $LDFLAGS])
 AC_MSG_NOTICE([using BLAS_LIBS         = $BLAS_LIBS])
 AC_MSG_NOTICE([using LAPACK_LIBS       = $LAPACK_LIBS])
+AC_MSG_NOTICE([using GC_LIBS           = $GC_LIBS])
 AC_MSG_NOTICE([using LIBS_GDBM         = $LIBS_GDBM])
 AC_MSG_NOTICE([using LIBS_GLPK         = $LIBS_GLPK])
 AC_MSG_NOTICE([using LIBS_GMP          = $LIBS_GMP])
