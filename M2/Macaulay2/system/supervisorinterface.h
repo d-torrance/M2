@@ -5,6 +5,14 @@
 
 typedef void* (*ThreadTaskFunctionPtr)(void*);
 
+/* signal for logging a stack trace; bdwgc uses SIGUSR1 and SIGUSR2 to stop
+   the world on FreeBSD, so use SIGINFO (sent by Ctrl-T) there instead */
+#ifdef __FreeBSD__
+#define M2_TRACE_SIGNAL SIGINFO
+#else
+#define M2_TRACE_SIGNAL SIGUSR1
+#endif
+
 #define GETSPECIFICTHREADLOCAL
 #ifdef GETSPECIFICTHREADLOCAL
 #define THREADLOCAL(x,typ) (*((typ*)TS_Get_Local(x##_id)))
