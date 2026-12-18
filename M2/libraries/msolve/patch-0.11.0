@@ -1,0 +1,20 @@
+Description: Don't use FLINT_FORCE_INLINE in the AVX-512 FGLM code
+ FLINT_FORCE_INLINE is only defined by flint 3, so on machines with
+ AVX-512 the build fails against flint 2, which msolve otherwise still
+ supports.  Declare the helper static inline, like its AVX2 counterpart
+ _mm256_hsum.
+Author: Doug Torrance <dtorrance9@gatech.edu>, Claude Opus 5.5 <noreply@anthropic.com>
+Last-Update: 2026-12-17
+
+--- msolve-0.11.0/src/fglm/linalg-fglm.c
++++ msolve-0.11.0/src/fglm/linalg-fglm.c
+@@ -665,7 +665,8 @@
+ #ifdef HAVE_AVX512_F
+ 
+ // avx512 horizontal sum
+-FLINT_FORCE_INLINE uint64_t _mm512_hsum(__m512i a)
++static inline
++uint64_t _mm512_hsum(__m512i a)
+ {
+     return _mm512_reduce_add_epi64(a);
+ }
