@@ -56,15 +56,27 @@ if(NOT BDWGC_VERSION_OK)
   set(BDWGC_INCLUDE_DIR NOTFOUND)
   set(BDWGC_LIBRARIES NOTFOUND)
   unset(BDWGC_CXX_SUPPORT CACHE)
+  unset(BDWGC_THREADS_SUPPORT CACHE)
 
   # search first if an BDWGCConfig.cmake is available in the system,
   # if successful this would set BDWGC_INCLUDE_DIR and the rest of
   # the script will work as usual
   find_package(BDWGC ${BDWGC_FIND_VERSION} NO_MODULE QUIET)
 
+  # then look for hints through pkg-config
+  # FreeBSD provides the thread-enabled gc separately as bdw-gc-threaded
+  find_package(PkgConfig QUIET)
+  if(PKG_CONFIG_FOUND)
+    pkg_search_module(PC_BDWGC QUIET bdw-gc-threaded bdw-gc)
+    # the gc library comes first; the rest (e.g., pthread) are its dependencies
+    if(PC_BDWGC_LIBRARIES)
+      list(GET PC_BDWGC_LIBRARIES 0 _gc_pc_library)
+    endif()
+  endif()
+
   if(NOT BDWGC_INCLUDE_DIR)
     find_path(BDWGC_INCLUDE_DIR NAMES gc/gc.h
-      HINTS ENV BDWGCDIR
+      HINTS ${PC_BDWGC_INCLUDE_DIRS} ENV BDWGCDIR
       PATHS ${INCLUDE_INSTALL_DIR} ${CMAKE_INSTALL_PREFIX}/include
       PATH_SUFFIXES gc bdwgc
       )
@@ -75,8 +87,8 @@ if(NOT BDWGC_VERSION_OK)
   endif()
 
   if(NOT BDWGC_LIBRARIES)
-    find_library(BDWGC_LIBRARIES NAMES gc gccpp gc gccpp
-      HINTS ENV BDWGCDIR
+    find_library(BDWGC_LIBRARIES NAMES ${_gc_pc_library} gc gccpp gc gccpp
+      HINTS ${PC_BDWGC_LIBRARY_DIRS} ENV BDWGCDIR
       PATHS ${LIB_INSTALL_DIR} ${CMAKE_INSTALL_PREFIX}/lib
       )
   endif()
@@ -85,8 +97,15 @@ if(NOT BDWGC_VERSION_OK)
   set(CMAKE_REQUIRED_INCLUDES "${BDWGC_INCLUDE_DIR}")
   check_include_files(gc/gc_cpp.h BDWGC_CXX_SUPPORT LANGUAGE CXX)
 
+  # check that bdwgc has thread support (it must be configured with --enable-threads)
+  include(CMakePushCheckState)
+  cmake_push_check_state()
+  list(APPEND CMAKE_REQUIRED_DEFINITIONS -DGC_THREADS)
+  check_include_files(gc/gc.h BDWGC_THREADS_SUPPORT)
+  cmake_pop_check_state()
+
   include(FindPackageHandleStandardArgs)
-  find_package_handle_standard_args(BDWGC DEFAULT_MSG BDWGC_INCLUDE_DIR BDWGC_LIBRARIES BDWGC_VERSION_OK BDWGC_CXX_SUPPORT)
+  find_package_handle_standard_args(BDWGC DEFAULT_MSG BDWGC_INCLUDE_DIR BDWGC_LIBRARIES BDWGC_VERSION_OK BDWGC_CXX_SUPPORT BDWGC_THREADS_SUPPORT)
 
   mark_as_advanced(BDWGC_INCLUDE_DIR BDWGC_LIBRARIES)
 
