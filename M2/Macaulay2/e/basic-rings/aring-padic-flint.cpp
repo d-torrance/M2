@@ -29,4 +29,24 @@ void ARingPadicFlint::text_out(buffer& o) const
   flint_free(p_str);
 }
 
+void ARingPadicFlint::elem_text_out(buffer& o,
+                                    const ElementType& a,
+                                    bool p_one,
+                                    bool p_plus,
+                                    bool p_parens) const
+{
+  if (p_plus) o << "+";
+  if (!p_one && padic_is_one(&a)) return;
+
+  // don't show parentheses for 1-digit p-adics (0..p-1)
+  p_parens = p_parens &&
+             (padic_val(&a) != 0 || fmpz_cmp(padic_unit(&a), mContext->p) >= 0);
+
+  if (p_parens) o << "(";
+  char* str = padic_get_str(nullptr, &a, mContext);
+  o << str;
+  flint_free(str);
+  if (p_parens) o << ")";
+}
+
 }  // namespace M2
