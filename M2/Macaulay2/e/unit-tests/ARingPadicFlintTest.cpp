@@ -23,3 +23,24 @@ TEST(ARingPadicFlint, Construction)
   EXPECT_EQ(F.cardinality(), static_cast<size_t>(-1));
   EXPECT_EQ(ringName(F), "(PadicFlint_7)_20");
 }
+
+TEST(ARingPadicFlint, RandomizedProperties)
+{
+  M2::ARingPadicFlint R(7, 20);
+  testStorage(R, ntrials);
+  testComparisons(R, ntrials);
+  // testRingElemRoundTrip(R, ntrials);
+  // testFromRingElemConst(R, ntrials);
+  testCoercions(R);
+  testNegate(R, ntrials);
+  testAdd(R, ntrials);
+  testSubtract(R, ntrials);
+  // testMultiply(R, ntrials);
+  // testDivide(R, ntrials);
+  // testAxioms(R, ntrials);
+  testAliasing(R, ntrials);
+  testSubtractMultiple(R, ntrials);
+  // testPowerAgreement(R, ntrials / 10);
+  // testPowerMpzOutOfRange(R);
+  // testSyzygy(R, ntrials);
+}
