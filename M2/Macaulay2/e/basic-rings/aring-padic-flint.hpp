@@ -2,6 +2,7 @@
 #define M2_BASIC_RINGS_ARING_PADIC_FLINT_HPP_
 
 #include "basic-rings/aring.hpp"
+#include "exceptions.hpp"
 
 #include <flint/padic.h>
 
@@ -31,8 +32,8 @@ class ARingPadicFlint : public SimpleARing<ARingPadicFlint>
   }
   void text_out(buffer& o) const;
 
-  bool is_zero(const ElementType& f) const { return padic_is_zero(&f); }
   bool is_unit(const ElementType& f) const { return not is_zero(f); }
+  bool is_zero(const ElementType& f) const { return padic_is_zero(&f); }
   bool is_equal(const ElementType& f, const ElementType& g) const
   {
     return padic_equal(&f, &g);
@@ -64,20 +65,30 @@ class ARingPadicFlint : public SimpleARing<ARingPadicFlint>
   }
 
   void init(ElementType& result) const { padic_init2(&result, mPrecision); }
-  void set(ElementType& result, const ElementType& a) const
-  {
-    padic_set(&result, &a, mContext);
-  }
   void init_set(ElementType& result, const ElementType& a) const
   {
     init(result);
     set(result, a);
   }
+  void set(ElementType& result, const ElementType& a) const
+  {
+    padic_set(&result, &a, mContext);
+  }
   void set_zero(ElementType& result) const { padic_zero(&result); }
+
+  static void clear(ElementType& result) { padic_clear(&result); }
+
   void set_from_long(ElementType& result, long a) const
   {
     padic_set_si(&result, a, mContext);
   }
+
+  void set_var(ElementType& result, int v) const
+  {
+    (void)v;
+    padic_one(&result);
+  }
+
   void set_from_mpz(ElementType& result, mpz_srcptr a) const
   {
     padic_set_mpz(&result, a, mContext);
@@ -88,13 +99,77 @@ class ARingPadicFlint : public SimpleARing<ARingPadicFlint>
     return true;
   }
 
-  void set_var(ElementType& result, int v) const
+  void negate(ElementType& result, const ElementType& a) const
   {
-    (void)v;
-    padic_one(&result);
+    padic_neg(&result, &a, mContext);
   }
 
-  static void clear(ElementType& result) { padic_clear(&result); }
+  bool invert(ElementType& result, const ElementType& a) const
+  {
+    if (is_unit(a))
+      {
+        padic_inv(&result, &a, mContext);
+        return true;
+      }
+    set_zero(result);
+    return false;
+  }
+
+  void add(ElementType& result,
+           const ElementType& a,
+           const ElementType& b) const
+  {
+    padic_add(&result, &a, &b, mContext);
+  }
+
+  void subtract(ElementType& result,
+                const ElementType& a,
+                const ElementType& b) const
+  {
+    padic_sub(&result, &a, &b, mContext);
+  }
+
+  void subtract_multiple(ElementType& result,
+                         const ElementType& a,
+                         const ElementType& b) const
+  {
+    ElementType ab;
+    init(ab);
+    mult(ab, a, b);
+    subtract(result, result, ab);
+    clear(ab);
+  }
+
+  void mult(ElementType& result,
+            const ElementType& a,
+            const ElementType& b) const
+  {
+    padic_mul(&result, &a, &b, mContext);
+  }
+
+  void divide(ElementType& result,
+              const ElementType& a,
+              const ElementType& b) const
+  {
+    if (is_zero(b)) throw exc::division_by_zero_error();
+    padic_div(&result, &a, &b, mContext);
+  }
+
+  void power(ElementType& result, const ElementType& a, long n) const
+  {
+    if (n < 0 && is_zero(a)) throw exc::division_by_zero_error();
+    padic_pow_si(&result, &a, n, mContext);
+  }
+
+  void power_mpz(ElementType& result, const ElementType& a, mpz_srcptr n) const
+  {
+    if (mpz_fits_slong_p(n))
+      power(result, a, mpz_get_si(n));
+    else
+      throw exc::engine_error("exponent too large");
+  }
+
+  void swap(ElementType& a, ElementType& b) const { padic_swap(&a, &b); }
 
  private:
   padic_ctx_t mContext;
