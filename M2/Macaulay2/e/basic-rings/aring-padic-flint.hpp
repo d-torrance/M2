@@ -31,6 +31,11 @@ class ARingPadicFlint : public SimpleARing<ARingPadicFlint>
     return static_cast<unsigned int>(5021 * u + 6803 * v + 8849 * N);
   }
   void text_out(buffer& o) const;
+  void elem_text_out(buffer& o,
+                     const ElementType& a,
+                     bool p_one = true,
+                     bool p_plus = false,
+                     bool p_parens = false) const;
 
   bool is_unit(const ElementType& f) const { return not is_zero(f); }
   bool is_zero(const ElementType& f) const { return padic_is_zero(&f); }
@@ -171,9 +176,15 @@ class ARingPadicFlint : public SimpleARing<ARingPadicFlint>
 
   void swap(ElementType& a, ElementType& b) const { padic_swap(&a, &b); }
 
+  void random(ElementType& result) const
+  {
+    padic_randtest(&result, mRandomState, mContext);
+  }
+
  private:
   padic_ctx_t mContext;
   slong mPrecision;
+  mutable flint_rand_t mRandomState;
 };
 
 }  // namespace M2

@@ -4,17 +4,23 @@ namespace M2 {
 
 ARingPadicFlint::ARingPadicFlint(const fmpz_t p, const slong N) : mPrecision(N)
 {
+  FLINT_RAND_INIT(mRandomState);
   padic_ctx_init(mContext, p, 0, N, PADIC_SERIES);
 }
 
 ARingPadicFlint::ARingPadicFlint(const ulong p, const slong N) : mPrecision(N)
 {
   fmpz_t bigp;
+  FLINT_RAND_INIT(mRandomState);
   fmpz_init_set_ui(bigp, p);
   padic_ctx_init(mContext, bigp, 0, N, PADIC_SERIES);
 }
 
-ARingPadicFlint::~ARingPadicFlint() { padic_ctx_clear(mContext); }
+ARingPadicFlint::~ARingPadicFlint()
+{
+  FLINT_RAND_CLEAR(mRandomState);
+  padic_ctx_clear(mContext);
+}
 
 void ARingPadicFlint::text_out(buffer& o) const
 {

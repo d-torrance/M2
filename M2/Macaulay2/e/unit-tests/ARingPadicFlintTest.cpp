@@ -3,6 +3,17 @@
 
 #include <gtest/gtest.h>
 
+template <>
+void getElement<M2::ARingPadicFlint>(const M2::ARingPadicFlint& R,
+                                     int index,
+                                     M2::ARingPadicFlint::ElementType& result)
+{
+  if (index < 50)
+    R.set_from_long(result, index - 25);
+  else
+    R.random(result);
+}
+
 TEST(ARingPadicFlint, Construction)
 {
   M2::ARingPadicFlint F(7, 20);
