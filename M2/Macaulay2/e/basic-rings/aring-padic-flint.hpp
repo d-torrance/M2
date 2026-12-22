@@ -15,7 +15,8 @@ class ARingPadicFlint : public SimpleARing<ARingPadicFlint>
   typedef padic_struct ElementType;
   typedef ElementType elem;
 
-  ARingPadicFlint(const fmpz_t p, slong N);
+  ARingPadicFlint(const fmpz_t p, const slong N);
+  ARingPadicFlint(const ulong p, const slong N);
   ~ARingPadicFlint();
 
   size_t characteristic() const { return 0; }

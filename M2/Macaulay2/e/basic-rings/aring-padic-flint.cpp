@@ -2,9 +2,16 @@
 
 namespace M2 {
 
-ARingPadicFlint::ARingPadicFlint(const fmpz_t p, slong N) : mPrecision(N)
+ARingPadicFlint::ARingPadicFlint(const fmpz_t p, const slong N) : mPrecision(N)
 {
   padic_ctx_init(mContext, p, 0, N, PADIC_SERIES);
+}
+
+ARingPadicFlint::ARingPadicFlint(const ulong p, const slong N) : mPrecision(N)
+{
+  fmpz_t bigp;
+  fmpz_init_set_ui(bigp, p);
+  padic_ctx_init(mContext, bigp, 0, N, PADIC_SERIES);
 }
 
 ARingPadicFlint::~ARingPadicFlint() { padic_ctx_clear(mContext); }
