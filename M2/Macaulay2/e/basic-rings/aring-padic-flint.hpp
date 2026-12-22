@@ -80,6 +80,7 @@ class ARingPadicFlint : public SimpleARing<ARingPadicFlint>
     padic_set(&result, &a, mContext);
   }
   void set_zero(ElementType& result) const { padic_zero(&result); }
+  void swap(ElementType& a, ElementType& b) const { padic_swap(&a, &b); }
 
   static void clear(ElementType& result) { padic_clear(&result); }
 
@@ -173,8 +174,6 @@ class ARingPadicFlint : public SimpleARing<ARingPadicFlint>
     else
       throw exc::engine_error("exponent too large");
   }
-
-  void swap(ElementType& a, ElementType& b) const { padic_swap(&a, &b); }
 
   void random(ElementType& result) const
   {
