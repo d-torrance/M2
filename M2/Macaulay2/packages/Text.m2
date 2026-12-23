@@ -8,7 +8,7 @@ newPackage("Text",
      )
 
 exportFrom_Core {
-     "ANCHOR", "BLOCKQUOTE", "BODY", "BOLD", "BR", "CDATA", "CODE", "COMMENT", "DD", "DIV", "DL", "DT", "EM", "ExampleItem", "HEAD", "HEADER1",
+     "ANCHOR", "BLOCKQUOTE", "BODY", "BOLD", "BR", "CDATA", "CODE", "COMMENT", "DD", "DEL", "DIV", "DL", "DT", "EM", "ExampleItem", "HEAD", "HEADER1",
      "HEADER2", "HEADER3", "HEADER4", "HEADER5", "HEADER6", "HR", "HREF", "HTML", "Hypertext", "HypertextContainer", "HypertextParagraph", "HypertextVoid", "IFRAME", "IMG", "INDENT", "ITALIC", "KBD",
      "LABEL", "LATER", "LI", "LINK", "LITERAL", "M2CODE", "MENU", "META", "PARA", "PRE", "SAMP", "SCRIPT", "SMALL", "SPAN", "STRONG", "STYLE", "SUB", "SUBSECTION", "SUP", "TABLE", "TD", "TH",
      "TEX", "TITLE", "TO", "TO2", "TOH", "TR", "TT", "UL", "VAR", "OL", "INPUT", "BUTTON", "validate",
@@ -651,6 +651,24 @@ document {
      PARA{},
      EM "Here is a long line.  Here is a long line.  Here is a long line.  Here is a long line.  Here is a long line.  Here is a long line.",
      PARA{},
+     SeeAlso => "hypertext"
+     }
+
+document {
+     Key => DEL,
+     Headline => "hypertext DEL item",
+     Usage => "DEL x",
+     Inputs => {"x" => {}},
+     Outputs => {DEL => {}},
+     TT "DEL x", " encloses ", TT "x", " in a hypertext DEL item, used for
+     text that has been deleted, which is typically rendered with a
+     strikethrough.",
+     PARA{},
+     "The argument ", TT "x", " should be a string, or a list or sequence of
+     strings or hypertext items.",
+     EXAMPLE lines ///
+          html DEL "Scratch this."
+     ///,
      SeeAlso => "hypertext"
      }
 

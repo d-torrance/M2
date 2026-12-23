@@ -80,11 +80,11 @@ markdown HEADER5 := x -> concatenate(newline, 5:"#", " ", apply(x, markdown), ne
 markdown HEADER6 := x -> concatenate(newline, 6:"#", " ", apply(x, markdown), newline)
 
 -- Emphasis
--- TODO: markdown STRIKE -* ~~Scratch this.~~ *-
 markdown EM     :=
 markdown ITALIC := x -> concatenate("_",  apply(x, markdown), "_")  -- *asterisks* or _underscores_
 markdown BOLD   :=
 markdown STRONG := x -> concatenate("**", apply(x, markdown), "**") -- **asterisks** or __underscores__.
+markdown DEL    := x -> concatenate("~~", apply(x, markdown), "~~") -- ~~tildes~~
 
 -- Lists
 lvl := -1              -- nesting level

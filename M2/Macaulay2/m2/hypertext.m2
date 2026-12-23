@@ -147,12 +147,13 @@ HEADER5    = new MarkUpType of HypertextParagraph
 HEADER6    = new MarkUpType of HypertextParagraph
 SUBSECTION = HEADER2
 
--- Emphasis (TODO: strikethrough)
+-- Emphasis
 EM         = new MarkUpType of Hypertext
 ITALIC     = new MarkUpType of Hypertext
 SMALL      = new MarkUpType of Hypertext
 BOLD       = new MarkUpType of Hypertext
 STRONG     = new MarkUpType of Hypertext
+DEL        = new MarkUpType of Hypertext
 SUB        = new MarkUpType of Hypertext
 SUP        = new MarkUpType of Hypertext
 TT         = new MarkUpType of Hypertext -- not supported in HMTL5
@@ -368,7 +369,7 @@ htmlAttr = htmlGlobalAttr | {
     }
 
 scan({BR, HR, PARA, PRE, HEADER1, HEADER2, HEADER3, HEADER4, HEADER5, HEADER6,
-	BLOCKQUOTE, EM, ITALIC, SMALL, BOLD, STRONG, SUB, SUP, SPAN, TT, SAMP, KBD, VAR, LI, CODE,
+	BLOCKQUOTE, EM, ITALIC, SMALL, BOLD, STRONG, DEL, SUB, SUP, SPAN, TT, SAMP, KBD, VAR, LI, CODE,
 	DL, DT, DD, UL, DIV, TABLE, TR}, T -> addAttribute(T, htmlAttr))
 addAttribute(LABEL,  htmlAttr | {"for", "from"})
 addAttribute(ANCHOR, htmlAttr | {"href", "rel", "target", "type"})
