@@ -1,0 +1,42 @@
+-- Tests for toMarkdown, mostly checking that converting to markdown and
+-- back gives the same hypertext
+
+-- Hypertext has no == method
+same := (x, y) -> BinaryOperation(symbol ===, x, y)
+roundTrip := s -> (
+    x := fromMarkdown s;
+    same(fromMarkdown toMarkdown x, x))
+
+-- toMarkdown is a synonym for markdown
+assert(toMarkdown === markdown)
+
+-- inline elements
+assert Equation(toMarkdown EM "em", "_em_")
+assert Equation(toMarkdown STRONG "strong", "**strong**")
+assert Equation(toMarkdown DEL "del", "~~del~~")
+assert Equation(toMarkdown ANCHOR {"href" => "http://x.com", "link"},
+    "[link](http://x.com)")
+assert Equation(
+    toMarkdown ANCHOR {"href" => "http://x.com", "title" => "t", "link"},
+    "[link](http://x.com \"t\")")
+assert roundTrip "*em* and **strong** and ~~del~~\n"
+assert roundTrip "line one\nline two\n"
+assert roundTrip "[link](http://x.com)\n"
+assert roundTrip "[link](http://x.com \"title\")\n"
+assert roundTrip "www.example.com\n"
+assert roundTrip "a <b>inline</b> html\n"
+assert roundTrip "a < b & c\n"
+
+-- blocks
+assert roundTrip "# Heading 1\n"
+assert roundTrip "## Heading *2*\n"
+assert roundTrip "para one\n\npara two\n"
+assert roundTrip "---\n"
+assert roundTrip "> quote\n"
+assert roundTrip "> quote\n> two lines\n"
+assert roundTrip "<div>html</div>\n"
+
+-- lists
+assert roundTrip "- a\n- b\n"
+assert roundTrip "1. a\n2. b\n"
+assert roundTrip "- a\n  - nested\n- b\n"
