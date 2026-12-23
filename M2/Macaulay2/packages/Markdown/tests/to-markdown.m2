@@ -48,4 +48,15 @@ assert same(fromMarkdown "```ruby baz\ndef foo\n```\n",
 -- lists
 assert roundTrip "- a\n- b\n"
 assert roundTrip "1. a\n2. b\n"
+assert roundTrip "0. a\n1. b\n"
+assert roundTrip "123. a\n124. b\n"
+-- OL starts at 0 by default, like net and html
+assert Equation(toMarkdown OL {LI "a", LI "b"}, "\n\n0. a\n1. b\n")
+-- a list that doesn't start at 1 can't interrupt a paragraph
+assert instance(last fromMarkdown toMarkdown DIV {"text", OL {LI "a"}}, OL)
+-- fall back to html when markdown can't express the list
+assert Equation(toMarkdown OL {"start" => -1, LI "a"},
+    html OL {"start" => -1, LI "a"})
+assert Equation(toMarkdown OL {"reversed" => "", LI "a"},
+    html OL {"reversed" => "", LI "a"})
 assert roundTrip "- a\n  - nested\n- b\n"

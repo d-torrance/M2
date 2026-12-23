@@ -88,13 +88,25 @@ markdown DEL    := x -> concatenate("~~", apply(x, markdown), "~~") -- ~~tildes~
 
 -- Lists
 lvl := -1              -- nesting level
-ctr := new MutableList -- counters for ordered list
+ctr := new MutableList -- counters for ordered lists, null for unordered
 pushLvl :=  n     -> (lvl = lvl + n; n)
 popLvl  := (n, s) -> (lvl = lvl - n; s)
-markdown OL := x -> popLvl(pushLvl 1, (ctr#lvl =  0; shorten concatenate(newline, apply(x, markdown))))
-markdown UL := x -> popLvl(pushLvl 1, (ctr#lvl = -1; shorten concatenate(newline, apply(x, markdown))))
+markdown OL := x -> (
+    o := parseAttr(OL, x);
+    start := o#"start" ?? 1;
+    if instance(start, String) then start = try changeBase(start, 10);
+    -- markdown lists can only start at 0 through 999999999, and there's
+    -- nothing like the "reversed" and "type" attributes
+    if not instance(start, ZZ) or start < 0 or start >= 10^9
+    or o#"reversed" =!= null or o#"type" =!= null then return html x;
+    popLvl(pushLvl 1, (ctr#lvl = start - 1;
+	    -- only a list starting at 1 can interrupt a paragraph, so other
+	    -- lists need a blank line to separate them from text before them
+	    shorten concatenate((if start == 1 then 1 else 2):newline,
+		apply(x, markdown)))))
+markdown UL := x -> popLvl(pushLvl 1, (ctr#lvl = null; shorten concatenate(newline, apply(x, markdown))))
 markdown LI := x -> (
-    pre := concatenate(lvl:"  ", if ctr#lvl < 0 then  "- " else (ctr#lvl = ctr#lvl + 1; toString ctr#lvl | ". "));
+    pre := concatenate(lvl:"  ", if ctr#lvl === null then "- " else (ctr#lvl = ctr#lvl + 1; toString ctr#lvl | ". "));
     shorten concatenate(pre, apply(x, markdown)))
 
 -- Description lists
