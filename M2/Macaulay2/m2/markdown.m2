@@ -135,9 +135,12 @@ markdown IMG := x -> (
     concatenate("![", format o#"alt", "](", toURL o#"src", ")"))
 
 -- Code and Syntax Highlighting
-markdown PRE  := x -> concatenate(newline, "```",
-    if any(x, y -> instance(y, CODE) and isMember("language-macaulay2", htmlClass y))
-    then "M2", newline,
+-- the info string comes from a "language-foo" class on a CODE child
+fenceLanguage := x -> (
+    for y in x do if instance(y, CODE) then for c in htmlClass y do
+    if match("^language-.", c) then return substring(c, #"language-");
+    "")
+markdown PRE  := x -> concatenate(newline, "```", fenceLanguage x, newline,
     shorten apply(x, y -> if instance(y, CODE) then apply(y, markdown) else markdown y),
     "```", newline)
 markdown TT   :=

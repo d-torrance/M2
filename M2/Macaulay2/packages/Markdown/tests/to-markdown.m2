@@ -35,6 +35,13 @@ assert roundTrip "---\n"
 assert roundTrip "> quote\n"
 assert roundTrip "> quote\n> two lines\n"
 assert roundTrip "<div>html</div>\n"
+assert roundTrip "```\ncode\n```\n"
+assert roundTrip "```macaulay2\n1+1\n```\n"
+assert Equation(toMarkdown PRE M2CODE "1+1\n", "\n```macaulay2\n1+1\n```\n")
+assert roundTrip "```ruby\ndef foo\n```\n"
+-- only the first word of the info string is kept
+assert same(fromMarkdown "```ruby baz\ndef foo\n```\n",
+    fromMarkdown "```ruby\ndef foo\n```\n")
 
 -- lists
 assert roundTrip "- a\n- b\n"
