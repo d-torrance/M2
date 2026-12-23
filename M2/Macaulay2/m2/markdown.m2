@@ -132,7 +132,7 @@ markdown HREF   := x -> concatenate("[", markdown last x, "](", toURL first x, "
 markdown IMG := x -> (
     (o, cn) := override(IMG.Options, toSequence x);
     if o#"alt" === null then error ("IMG item is missing alt attribute");
-    concatenate("![", format o#"alt", "](", toURL o#"src", ")"))
+    concatenate("![", o#"alt", "](", toURL o#"src", ")"))
 
 -- Code and Syntax Highlighting
 -- the info string comes from a "language-foo" class on a CODE child

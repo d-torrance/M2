@@ -24,6 +24,7 @@ assert roundTrip "line one\nline two\n"
 assert roundTrip "[link](http://x.com)\n"
 assert roundTrip "[link](http://x.com \"title\")\n"
 assert roundTrip "www.example.com\n"
+assert roundTrip "![alt text](img.png)\n"
 assert roundTrip "a <b>inline</b> html\n"
 assert roundTrip "a < b & c\n"
 
