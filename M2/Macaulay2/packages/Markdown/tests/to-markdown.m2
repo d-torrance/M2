@@ -60,3 +60,10 @@ assert Equation(toMarkdown OL {"start" => -1, LI "a"},
 assert Equation(toMarkdown OL {"reversed" => "", LI "a"},
     html OL {"reversed" => "", LI "a"})
 assert roundTrip "- a\n  - nested\n- b\n"
+assert roundTrip "1. a\n   - nested\n2. b\n"
+-- loose lists
+assert roundTrip "- a\n\n- b\n"
+assert roundTrip "- a\n\n  more\n- b\n"
+assert roundTrip "9. a\n\n   more\n10. b\n\n    more\n"
+assert roundTrip "- a\n  - nested\n\n    para\n- b\n"
+assert roundTrip "- ```\n  code\n\n  more\n  ```\n- b\n"

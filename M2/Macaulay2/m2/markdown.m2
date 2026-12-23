@@ -91,6 +91,12 @@ lvl := -1              -- nesting level
 ctr := new MutableList -- counters for ordered lists, null for unordered
 pushLvl :=  n     -> (lvl = lvl + n; n)
 popLvl  := (n, s) -> (lvl = lvl - n; s)
+-- Markdown only puts list items in paragraphs when there are blank lines
+-- between them, so add those if any item has a PARA
+listItems := x -> (
+    items := apply(select(x, y -> not instance(y, Option)), markdown);
+    if any(x, y -> instance(y, LI) and any(y, z -> instance(z, PARA)))
+    then between(newline, toList items) else items)
 markdown OL := x -> (
     o := parseAttr(OL, x);
     start := o#"start" ?? 1;
@@ -103,11 +109,14 @@ markdown OL := x -> (
 	    -- only a list starting at 1 can interrupt a paragraph, so other
 	    -- lists need a blank line to separate them from text before them
 	    shorten concatenate((if start == 1 then 1 else 2):newline,
-		apply(x, markdown)))))
-markdown UL := x -> popLvl(pushLvl 1, (ctr#lvl = null; shorten concatenate(newline, apply(x, markdown))))
+		listItems x))))
+markdown UL := x -> popLvl(pushLvl 1, (ctr#lvl = null; shorten concatenate(newline, listItems x)))
 markdown LI := x -> (
-    pre := concatenate(lvl:"  ", if ctr#lvl === null then "- " else (ctr#lvl = ctr#lvl + 1; toString ctr#lvl | ". "));
-    shorten concatenate(pre, apply(x, markdown)))
+    pre := if ctr#lvl === null then "- " else (ctr#lvl += 1; ctr#lvl | ". ");
+    -- indent every line after the first to the width of the marker so that
+    -- later blocks, including nested lists, stay in the list item
+    s := shorten replace("\\A\n+", "", concatenate apply(x, markdown));
+    concatenate(pre, replace("\n([^\n])", concatenate("\n", #pre:" ", "\\1"), s)))
 
 -- Description lists
 markdown DL := x -> shorten concatenate(apply(x, markdown));
