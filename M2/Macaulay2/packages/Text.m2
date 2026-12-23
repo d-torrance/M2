@@ -958,3 +958,11 @@ foo = M2CODE "foo"
 assert instance(foo, CODE)
 assert member("class" => "language-macaulay2", toList foo)
 ///
+
+TEST ///
+-- OL starts at 0 by default, and "start" may be a string or an integer
+assert Equation(toString net OL {"a", "b"}, "  0. a\n  1. b")
+assert Equation(toString net OL {"a", "b", "start" => "5"}, "  5. a\n  6. b")
+assert Equation(toString net OL {"a", "b", "start" => 5}, "  5. a\n  6. b")
+assert Equation(toString net OL {"a", "b", "start" => "x"}, "  1. a\n  2. b")
+///

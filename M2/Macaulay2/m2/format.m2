@@ -209,7 +209,9 @@ net  UL := ULop net
 
 OLop := op -> x -> (
      (o, ct) := override(options class x, toSequence x);
-     shft := try value o#"start" else 1;
+     shft := o#"start" ?? 1;
+     if instance(shft, String) then shft = try changeBase(shft, 10);
+     if not instance(shft, ZZ) then shft = 1;
      s := "000. ";
      printWidth = printWidth - #s;
      r := stack apply(#ct, i -> pad(3,toString (i+shft)) | ". " | op ct#i);
