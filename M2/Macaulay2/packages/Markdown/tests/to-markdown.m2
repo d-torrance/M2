@@ -72,3 +72,37 @@ assert roundTrip "- [ ] a\n- [x] b\n"
 assert roundTrip "- [ ] a\n\n- [x] b\n\n  more\n"
 assert roundTrip "1. [x] a\n2. b\n"
 assert roundTrip "- [ ] a\n  - [x] nested\n"
+
+-- tables
+assert roundTrip "| a | b |\n| --- | --- |\n| c | d |\n"
+assert roundTrip "| a | b | c | d |\n| :-- | :-: | --: | --- |\n| e | f | g | h |\n"
+assert roundTrip "| f\\|oo |\n| --- |\n| b `\\|` az |\n| b **\\|** im |\n"
+assert roundTrip "| a | b |\n| --- | --- |\n"
+assert roundTrip "| a |\n| --- |\n| *b* |\n\npara\n"
+assert roundTrip "text\n| a |\n| --- |\n| b |\n"
+assert roundTrip "- | a |\n  | --- |\n  | b |\n"
+assert Equation(toMarkdown TABLE {TR {TH "abc", TH {"style" => "text-align: right", "d"}},
+	TR {TD "e", TD {"style" => "text-align: right", "fghij"}}},
+    "\n| abc |     d |\n| --- | ----: |\n| e   | fghij |\n\n")
+-- attributes are dropped, except for the alignment of the header cells
+assert Equation(toMarkdown TABLE {"class" => "x", "id" => "y",
+	TR {"class" => "z", TH {"class" => "w", "a"},
+	    TH {"style" => "color: red; text-align: center", "b"}},
+	TR {TD {"style" => "text-align: right", "c"}, TD "d"}},
+    "\n| a   |  b  |\n| --- | :-: |\n| c   |  d  |\n\n")
+-- like pandoc, an empty header row when there are no TH, TH in later rows
+-- as ordinary cells, the header padded to the longest row, and a cell with
+-- just a PARA as its contents
+assert Equation(toMarkdown TABLE {TR {TD "a"}}, "\n|     |\n| --- |\n| a   |\n\n")
+assert Equation(toMarkdown TABLE {TR {TH "a"}, TR {TH "b"}},
+    "\n| a   |\n| --- |\n| b   |\n\n")
+assert Equation(toMarkdown TABLE {TR {TH "a"}, TR {TD "b", TD "c"}},
+    "\n| a   |     |\n| --- | --- |\n| b   | c   |\n\n")
+assert Equation(toMarkdown TABLE {TR {TH "a"}, TR {TD PARA "b"}},
+    "\n| a   |\n| --- |\n| b   |\n\n")
+-- the cells are written as blocks when one doesn't fit on a line
+assert same(fromMarkdown toMarkdown TABLE {TR {TH "a"},
+	TR {TD {PARA "b", PARA "c"}, TD "d"}, TR {TD UL {LI "e"}}},
+    fromMarkdown "a\n\nb\n\nc\n\nd\n\n- e\n")
+assert same(fromMarkdown toMarkdown DIV {"x", TABLE {TR {TD PRE "b"}}, "y"},
+    fromMarkdown "x\n\n```\nb\n```\n\ny\n")

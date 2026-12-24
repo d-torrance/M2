@@ -195,8 +195,70 @@ markdown BR := x -> "<br/>\n"
 -- | col 3 is      | right-aligned | $1600 |
 -- | col 2 is      | centered      |   $12 |
 -- | zebra stripes | are neat      |    $1 |
+-- the widths and alignments of the columns of the table being written, or
+-- null if its cells shouldn't be padded, and the column of the current cell
+tableWidths := null
+tableAlign  := null
+tableCol    := 0
+-- the alignment of a cell from the "text-align" in its style, or null
+cellAlign := y -> (
+    for e in toList y do if instance(e, Option) and e#0 === "style"
+    and instance(e#1, String)
+    and (m := regex("(^|;) *text-align: *(left|center|right) *(;|$)", e#1)) =!= null
+    then return substring(m#2, e#1);
+    null)
+-- write a row of cells, keeping track of the column for TD
+tableRow := r -> concatenate("| ", between(" | ", apply(#r, j -> (
+		tableCol = j; markdown r#j))), " |", newline)
+-- a pipe table, mostly like pandoc: the header is the first row if it's all
+-- TH and empty otherwise, attributes are dropped, and columns are aligned
+-- like their header cells.  If a cell doesn't fit on one line, the cells
+-- are written as blocks instead (pandoc uses html, which hovers drop).
 markdown TABLE := x -> (
-    c := (parseAttr(TABLE, x))#"class";
-    concatenate(apply(x, markdown), if c =!= null then ("{:.", c, "}\n")))
-markdown TR    :=
-markdown TD    := x -> concatenate(apply(x, markdown), newline)
+    rows := select(toList x, y -> not instance(y, Option));
+    fallback := () -> concatenate(newline, html x, newline);
+    if #rows == 0 or any(rows, r -> not instance(r, TR)
+	or any(toList r, y -> not instance(y, Option) and not instance(y, TD)))
+    then return fallback();
+    tds := apply(rows, r -> select(toList r, y -> instance(y, TD)));
+    k := max apply(tds, r -> #r);
+    if k == 0 then return fallback();
+    if #tds#0 == 0 or any(tds#0, y -> not instance(y, TH))
+    then tds = prepend({}, tds);
+    tds = replace(0, join(tds#0, k - #tds#0:TH{}), tds);
+    align := apply(tds#0, cellAlign);
+    -- write the cells without padding first to find the column widths
+    tableWidths = null;
+    cells := apply(tds, r -> apply(r, markdown));
+    if any(cells, r -> any(r, s -> match("\n", s))) then return concatenate(
+	newline, apply(rows, r -> apply(toList r, y -> if instance(y, TD) then
+		markdown DIV select(toList y, z -> not instance(z, Option)))));
+    w := apply(k, j -> max(3, max apply(cells, r -> if r#?j then width net r#j else 0)));
+    delimiter := apply(k, j -> (
+	    if align#j === "left" then concatenate(":", w#j - 1:"-")
+	    else if align#j === "right" then concatenate(w#j - 1:"-", ":")
+	    else if align#j === "center" then concatenate(":", w#j - 2:"-", ":")
+	    else concatenate(w#j:"-")));
+    (tableWidths, tableAlign) = (w, align);
+    s := concatenate(newline, tableRow tds#0,
+	"| ", between(" | ", delimiter), " |", newline,
+	apply(drop(tds, 1), tableRow), newline);
+    tableWidths = null;
+    s)
+markdown TR := x -> tableRow select(toList x, y -> instance(y, TD))
+-- a cell's contents with their pipes escaped, padded to the width of its
+-- column.  Like pandoc, a cell with just a PARA is written as the PARA's
+-- contents; a cell with other blocks ends with newlines, so that TABLE
+-- knows to write the cells as blocks.
+markdown TD := x -> (
+    c := select(toList x, y -> not instance(y, Option)
+	and not (instance(y, String) and match("^[ \t\n]*$", y)));
+    if #c == 1 and instance(c#0, PARA) then x = c#0;
+    s := concatenate apply(select(toList x, e -> not instance(e, Option)), markdown);
+    s = replace("\\|", "\\\\|", replace("^[ \t]+|[ \t]+$", "", s));
+    if tableWidths === null then return s;
+    (w, a) := (tableWidths#tableCol, tableAlign#tableCol);
+    n := w - width net s;
+    if a === "right" then concatenate(n:" ", s)
+    else if a === "center" then concatenate(n//2:" ", s, (n - n//2):" ")
+    else concatenate(s, n:" "))
