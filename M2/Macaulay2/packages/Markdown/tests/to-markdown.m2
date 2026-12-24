@@ -115,6 +115,13 @@ assert roundTrip "- [ ] a\n- [x] b\n"
 assert roundTrip "- [ ] a\n\n- [x] b\n\n  more\n"
 assert roundTrip "1. [x] a\n2. b\n"
 assert roundTrip "- [ ] a\n  - [x] nested\n"
+-- description lists (kramdown syntax)
+assert Equation(toMarkdown UL {LI {"a", UL {LI DL {DT "b", DD "c"}}}},
+    "\n- a\n  - b\n    : c\n")
+assert Equation(toMarkdown UL {LI {"a", DL {DT "b", DD "c"}}},
+    "\n- a\n\n  b\n  : c\n")
+assert Equation(toMarkdown DL {DT "a", DT "b", DD "c", DD "d", DT "e", DD "f"},
+    "\n\na\nb\n: c\n: d\n\ne\n: f\n")
 
 -- tables
 assert roundTrip "| a | b |\n| --- | --- |\n| c | d |\n"

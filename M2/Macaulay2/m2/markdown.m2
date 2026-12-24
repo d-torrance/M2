@@ -178,9 +178,14 @@ markdown LI := x -> (
     concatenate(pre, box, replace("\n([^\n])", concatenate("\n", #pre:" ", "\\1"), s)))
 
 -- Description lists
-markdown DL := x -> shorten concatenate children x;
+markdown DL := x -> (
+    l := toList x;
+    shorten concatenate(2:newline, apply(#l, i -> (
+		if i > 0 and instance(l#i, DT) and instance(l#(i - 1), DD)
+		then newline,
+		markdown l#i))))
 markdown DT := x -> shorten concatenate oneLineChildren x;
-markdown DD := x -> shorten concatenate(lvl:"   ", ": ", children x)
+markdown DD := x -> shorten concatenate(": ", children x)
 
 -- Links
 -- (markdown, TOH) defined in format.m2
