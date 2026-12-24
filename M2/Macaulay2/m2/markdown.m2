@@ -228,8 +228,10 @@ markdown TT   :=
 markdown CODE := x -> concatenate("`", verbatim x, "`")
 
 -- Blockquotes
--- TODO: new lines should also start with >
-markdown BLOCKQUOTE := x -> concatenate("> ", children x, 2:newline)
+markdown BLOCKQUOTE := x -> (
+    s := replace("\\A\n+|\n+\\z", "", concatenate children x);
+    concatenate(newline, apply(separate("\n", s), l -> (
+		if l == "" then ">\n" else ("> ", l, newline))), newline))
 
 -- Horizontal Rule
 markdown HR := x -> concatenate(2:newline, "---", 2:newline)
