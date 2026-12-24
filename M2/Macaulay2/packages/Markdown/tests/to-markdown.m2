@@ -29,6 +29,25 @@ assert roundTrip "![alt](img.png \"title\")\n"
 assert roundTrip "a <b>inline</b> html\n"
 assert roundTrip "a < b & c\n"
 
+-- text is escaped
+literal := s -> same(fromMarkdown toMarkdown PARA s, DIV{PARA{s}})
+scan({"*not em*", "_x_", "a\\b", "a\\*b", "C:\\", "`code`", "~~del~~",
+        "<b>tag</b>", "&amp; &#123;", "[link](url)", "![img](x)",
+        "www.example.com", "see http://x.com", "foo@bar.com",
+        "# heading", "C #", "> quote", "- item", "+ item", "1. item",
+        "2) item", "[ ] task", "[x]: url", "a\n---", "a\n===", "a\n- b",
+        "---", "***", "___", "a | b\n--|--", "a\n| --- |"},
+    s -> assert literal s)
+-- but only where needed
+assert Equation(toMarkdown "x_1 QQ[x,y] a-b 1.5 #L a < b & c",
+    "x_1 QQ[x,y] a-b 1.5 #L a < b & c")
+assert roundTrip "\\*not em\\* and \\# and 1\\. and a\\\\b\n"
+-- and not in code
+assert Equation(toMarkdown CODE "a*b", "`a*b`")
+assert Equation(toMarkdown PRE CODE "x_1*y\n", "\n```\nx_1*y\n```\n")
+assert Equation(toMarkdown TEX "$x_1$", "$x_1$")
+assert Equation(toMarkdown COMMENT "a*b", "<!--a*b-->")
+
 -- hard line breaks
 assert roundTrip "a\\\nb\n"
 assert roundTrip "a\\\n\\\nb\n"

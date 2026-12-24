@@ -41,6 +41,11 @@ renderChildren := (x, oneLine) -> (
 	else markdown l#i))
 children        := x -> renderChildren(x, false)
 oneLineChildren := x -> renderChildren(x, true)
+-- code, comments, and the like are written as is
+verbatim := x -> concatenate apply(x, y -> (
+	if instance(y, String) then y
+	else if instance(y, CODE) then verbatim y
+	else markdown y))
 
 -----------------------------------------------------------------------------
 -- Setup default rendering
@@ -56,7 +61,7 @@ setupRenderer(markdown, concatenate, Hypertext)
 -- See hypertext.m2 for the full list
 markdown HTML  := x -> concatenate children x
 markdown HEAD  := x -> concatenate("---\n", children x, "---\n")
-markdown TITLE := x -> concatenate("title: ", oneLineChildren x, newline)
+markdown TITLE := x -> concatenate("title: ", verbatim x, newline)
 
 markdown BODY  := x -> concatenate(
     "{% raw %}", shorten children x, "{% endraw %}")
@@ -77,13 +82,42 @@ markdown META  :=
 markdown STYLE :=
 markdown Option  :=
 markdown Nothing := x -> ""
-markdown COMMENT := x -> concatenate("<!--", apply(x, markdown), "-->")
+markdown COMMENT := x -> concatenate("<!--", verbatim x, "-->")
 
--- TODO: implement other literal character changes based on this reference:
---       https://daringfireball.net/projects/markdown/syntax#code
-markdown LITERAL :=
-markdown String  := identity
-markdown TEX     := x -> concatenate children x
+-- Text
+-- Escape what markdown would read as syntax in a string, assuming that it
+-- could start a line and that anything could come before or after it
+textEscapes := {
+    -- trailing spaces would give a hard line break, a blank line would end
+    -- the paragraph, and an indented line could start a code block
+    (///[ \t]*\n[ \t\n]*///, "\n"),
+    (///\A[ \t]{4,}///, " "),
+    -- backslashes that would escape something
+    (///\\(?=[!-/:-@\[-`{-~]|\n|\z)///, ///\\\\///),
+    -- inline syntax: code spans, emphasis (an underscore between letters or
+    -- digits can't start or end any), strikethrough, html and autolinks,
+    -- entities, and links and images
+    (///[`*~]///, ///\\$&///),
+    (///(?<![A-Za-z0-9])_|_(?![A-Za-z0-9])///, ///\\_///),
+    (///<(?=[A-Za-z/!?]|\z)///, ///\\<///),
+    (///&(?=#?[A-Za-z0-9]+;|\z)///, ///\\&///),
+    (///\](?=[(\[]|\z)///, ///\\]///),
+    -- GFM's extended autolinks
+    (///\bwww\.///, ///www\\.///),
+    (///\b(https?|ftp):(?=//)///, ///\1\\:///),
+    (///(?<=[A-Za-z0-9._+-])@(?=[A-Za-z0-9_-])///, ///\\@///),
+    -- blocks at the start of a line: headings, block quotes, link reference
+    -- definitions and task list checkboxes, list items, setext heading
+    -- underlines, thematic breaks, and table delimiter rows
+    (///^( {0,3})(#{1,6}(?=[ \t]|$)|[>\[]|[+-](?=[ \t]|$))///, ///\1\\\2///),
+    (///^( {0,3}[0-9]{1,9})([.)])(?=[ \t]|$)///, ///\1\\\2///),
+    (///^( {0,3})(?==+[ \t]*$|\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$)([-=|:])///,
+        ///\1\\\2///),
+    -- the closing sequence of a heading
+    (///(\A|[ \t])(#+)(?=[ \t]*$)///, ///\1\\\2///)}
+markdown String := s -> (scan(textEscapes, r -> s = replace(r#0, r#1, s)); s)
+markdown LITERAL := identity
+markdown TEX     := verbatim
 
 -- Headers
 markdown HEADER1 := x -> concatenate(newline, 1:"#", " ", oneLineChildren x, newline)
@@ -178,7 +212,7 @@ markdown HREF   := x -> concatenate("[", markdown last x, "](", toURL first x, "
 markdown IMG := x -> (
     (o, cn) := override(IMG.Options, toSequence x);
     if o#"alt" === null then error ("IMG item is missing alt attribute");
-    concatenate("![", o#"alt", "](", toURL o#"src",
+    concatenate("![", markdown o#"alt", "](", toURL o#"src",
 	if o#"title" =!= null then (" ", format o#"title"), ")"))
 
 -- Code and Syntax Highlighting
@@ -188,10 +222,10 @@ fenceLanguage := x -> (
     if match("^language-.", c) then return substring(c, #"language-");
     "")
 markdown PRE  := x -> concatenate(newline, "```", fenceLanguage x, newline,
-    shorten apply(x, y -> if instance(y, CODE) then apply(y, markdown) else markdown y),
+    shorten verbatim x,
     "```", newline)
 markdown TT   :=
-markdown CODE := x -> concatenate("`", apply(x, markdown), "`")
+markdown CODE := x -> concatenate("`", verbatim x, "`")
 
 -- Blockquotes
 -- TODO: new lines should also start with >
