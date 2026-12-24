@@ -28,6 +28,20 @@ shorten := s -> replace("\n+$", "\n", concatenate(s, newline))
 -- Parse attributes
 parseAttr := (T, x) -> first override(T.Options, toSequence x)
 
+-- Render the children of x, writing BR in html where GFM's "\" wouldn't
+-- work: when no inline content follows it, or when x must fit on one line
+isBlock := y -> instance(y, HypertextParagraph) or instance(y, HypertextContainer) or instance(y, HR)
+renderChildren := (x, oneLine) -> (
+    l := toList x;
+    apply(#l, i -> if instance(l#i, BR) then (
+	    j := i + 1;
+	    while j < #l and (instance(l#j, BR) or instance(l#j, Option)
+		or instance(l#j, String) and match("^[ \t\n]*$", l#j)) do j = j + 1;
+	    if oneLine or j == #l or isBlock l#j then html l#i else markdown l#i)
+	else markdown l#i))
+children        := x -> renderChildren(x, false)
+oneLineChildren := x -> renderChildren(x, true)
+
 -----------------------------------------------------------------------------
 -- Setup default rendering
 -----------------------------------------------------------------------------
@@ -40,17 +54,17 @@ setupRenderer(markdown, concatenate, Hypertext)
 -----------------------------------------------------------------------------
 
 -- See hypertext.m2 for the full list
-markdown HTML  := x -> concatenate(apply(x, markdown))
-markdown HEAD  := x -> concatenate("---\n", apply(x, markdown), "---\n")
-markdown TITLE := x -> concatenate("title: ", apply(x, markdown), newline)
+markdown HTML  := x -> concatenate children x
+markdown HEAD  := x -> concatenate("---\n", children x, "---\n")
+markdown TITLE := x -> concatenate("title: ", oneLineChildren x, newline)
 
 markdown BODY  := x -> concatenate(
-    "{% raw %}", shorten apply(x, markdown), "{% endraw %}")
-markdown SPAN  := x -> concatenate apply(x, markdown)
-markdown PARA  := x -> concatenate(apply(x, markdown), 2:newline)
+    "{% raw %}", shorten children x, "{% endraw %}")
+markdown SPAN  := x -> concatenate children x
+markdown PARA  := x -> concatenate(children x, 2:newline)
 markdown DIV   := x -> (
     c := (parseAttr(DIV, x))#"class";
-    concatenate(shorten apply(x, markdown), if c =!= null then ("{:.", c, "}"), 2:newline))
+    concatenate(shorten children x, if c =!= null then ("{:.", c, "}"), 2:newline))
 
 markdown LABEL :=
 markdown SMALL :=
@@ -69,22 +83,22 @@ markdown COMMENT := x -> concatenate("<!--", apply(x, markdown), "-->")
 --       https://daringfireball.net/projects/markdown/syntax#code
 markdown LITERAL :=
 markdown String  := identity
-markdown TEX     := x -> concatenate apply(x, markdown)
+markdown TEX     := x -> concatenate children x
 
 -- Headers
-markdown HEADER1 := x -> concatenate(newline, 1:"#", " ", apply(x, markdown), newline)
-markdown HEADER2 := x -> concatenate(newline, 2:"#", " ", apply(x, markdown), newline)
-markdown HEADER3 := x -> concatenate(newline, 3:"#", " ", apply(x, markdown), newline)
-markdown HEADER4 := x -> concatenate(newline, 4:"#", " ", apply(x, markdown), newline)
-markdown HEADER5 := x -> concatenate(newline, 5:"#", " ", apply(x, markdown), newline)
-markdown HEADER6 := x -> concatenate(newline, 6:"#", " ", apply(x, markdown), newline)
+markdown HEADER1 := x -> concatenate(newline, 1:"#", " ", oneLineChildren x, newline)
+markdown HEADER2 := x -> concatenate(newline, 2:"#", " ", oneLineChildren x, newline)
+markdown HEADER3 := x -> concatenate(newline, 3:"#", " ", oneLineChildren x, newline)
+markdown HEADER4 := x -> concatenate(newline, 4:"#", " ", oneLineChildren x, newline)
+markdown HEADER5 := x -> concatenate(newline, 5:"#", " ", oneLineChildren x, newline)
+markdown HEADER6 := x -> concatenate(newline, 6:"#", " ", oneLineChildren x, newline)
 
 -- Emphasis
 markdown EM     :=
-markdown ITALIC := x -> concatenate("_",  apply(x, markdown), "_")  -- *asterisks* or _underscores_
+markdown ITALIC := x -> concatenate("_",  children x, "_")  -- *asterisks* or _underscores_
 markdown BOLD   :=
-markdown STRONG := x -> concatenate("**", apply(x, markdown), "**") -- **asterisks** or __underscores__.
-markdown DEL    := x -> concatenate("~~", apply(x, markdown), "~~") -- ~~tildes~~
+markdown STRONG := x -> concatenate("**", children x, "**") -- **asterisks** or __underscores__.
+markdown DEL    := x -> concatenate("~~", children x, "~~") -- ~~tildes~~
 
 -- Lists
 lvl := -1              -- nesting level
@@ -126,13 +140,13 @@ markdown LI := x -> (
     (box, y) := taskBox x;
     -- indent every line after the first to the width of the marker so that
     -- later blocks, including nested lists, stay in the list item
-    s := shorten replace("\\A[\n ]+", "", concatenate apply(y, markdown));
+    s := shorten replace("\\A[\n ]+", "", concatenate children y);
     concatenate(pre, box, replace("\n([^\n])", concatenate("\n", #pre:" ", "\\1"), s)))
 
 -- Description lists
-markdown DL := x -> shorten concatenate(apply(x, markdown));
-markdown DT := x -> shorten concatenate(apply(x, markdown));
-markdown DD := x -> shorten concatenate(lvl:"   ", ": ", apply(x, markdown))
+markdown DL := x -> shorten concatenate children x;
+markdown DT := x -> shorten concatenate oneLineChildren x;
+markdown DD := x -> shorten concatenate(lvl:"   ", ": ", children x)
 
 -- Links
 -- (markdown, TOH) defined in format.m2
@@ -181,13 +195,13 @@ markdown CODE := x -> concatenate("`", apply(x, markdown), "`")
 
 -- Blockquotes
 -- TODO: new lines should also start with >
-markdown BLOCKQUOTE := x -> concatenate("> ", apply(x, markdown), 2:newline)
+markdown BLOCKQUOTE := x -> concatenate("> ", children x, 2:newline)
 
 -- Horizontal Rule
 markdown HR := x -> concatenate(2:newline, "---", 2:newline)
 
 -- Line Breaks
-markdown BR := x -> "<br/>\n"
+markdown BR := x -> "\\\n"
 
 -- Tables
 -- | Tables        | Are           | Cool  |
@@ -254,7 +268,7 @@ markdown TD := x -> (
     c := select(toList x, y -> not instance(y, Option)
 	and not (instance(y, String) and match("^[ \t\n]*$", y)));
     if #c == 1 and instance(c#0, PARA) then x = c#0;
-    s := concatenate apply(select(toList x, e -> not instance(e, Option)), markdown);
+    s := concatenate oneLineChildren x;
     s = replace("\\|", "\\\\|", replace("^[ \t]+|[ \t]+$", "", s));
     if tableWidths === null then return s;
     (w, a) := (tableWidths#tableCol, tableAlign#tableCol);

@@ -29,6 +29,21 @@ assert roundTrip "![alt](img.png \"title\")\n"
 assert roundTrip "a <b>inline</b> html\n"
 assert roundTrip "a < b & c\n"
 
+-- hard line breaks
+assert roundTrip "a\\\nb\n"
+assert roundTrip "a\\\n\\\nb\n"
+assert roundTrip "\\\nb\n"
+assert roundTrip "*a\\\nb*\n"
+assert roundTrip "- a\\\n  b\n"
+assert roundTrip "> a\\\n> b\n"
+-- use html where "\" would be a literal backslash or would end a line that
+-- can't have more than one
+assert Equation(toMarkdown PARA {"a", BR{}}, "a<br>\n\n")
+assert Equation(toMarkdown PARA {"a", BR{}, BR{}, "\n"}, "a<br><br>\n\n\n")
+assert Equation(toMarkdown EM {"a", BR{}}, "_a<br>_")
+assert instance(last first fromMarkdown toMarkdown DIV {"a", BR{}, UL {LI "b"}}, LITERAL)
+assert Equation(toMarkdown HEADER1 {"a", BR{}, "b"}, "\n# a<br>b\n")
+
 -- blocks
 assert roundTrip "# Heading 1\n"
 assert roundTrip "## Heading *2*\n"
@@ -81,6 +96,8 @@ assert roundTrip "| a | b |\n| --- | --- |\n"
 assert roundTrip "| a |\n| --- |\n| *b* |\n\npara\n"
 assert roundTrip "text\n| a |\n| --- |\n| b |\n"
 assert roundTrip "- | a |\n  | --- |\n  | b |\n"
+assert roundTrip "| a<br>b |\n| --- |\n"
+assert Equation(toMarkdown TABLE {TR {TH {"a", BR{}, "b"}}}, "\n| a<br>b |\n| ------ |\n\n")
 assert Equation(toMarkdown TABLE {TR {TH "abc", TH {"style" => "text-align: right", "d"}},
 	TR {TD "e", TD {"style" => "text-align: right", "fghij"}}},
     "\n| abc |     d |\n| --- | ----: |\n| e   | fghij |\n\n")
