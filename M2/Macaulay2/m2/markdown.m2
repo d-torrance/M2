@@ -111,12 +111,23 @@ markdown OL := x -> (
 	    shorten concatenate((if start == 1 then 1 else 2):newline,
 		listItems x))))
 markdown UL := x -> popLvl(pushLvl 1, (ctr#lvl = null; shorten concatenate(newline, listItems x)))
+-- a task list item starts with a checkbox, possibly in a paragraph;
+-- returns its "[ ] " or "[x] " and the rest of the item
+taskBox := x -> (
+    y := if #x > 0 then x#0;
+    if instance(y, PARA) then (
+	(box, p) := taskBox y;
+	(box, if box === "" then x else replace(0, p, x)))
+    else if instance(y, INPUT) and (o := parseAttr(INPUT, y))#"type" === "checkbox"
+    then (if o#"checked" =!= null then "[x] " else "[ ] ", drop(x, 1))
+    else ("", x))
 markdown LI := x -> (
     pre := if ctr#lvl === null then "- " else (ctr#lvl += 1; ctr#lvl | ". ");
+    (box, y) := taskBox x;
     -- indent every line after the first to the width of the marker so that
     -- later blocks, including nested lists, stay in the list item
-    s := shorten replace("\\A\n+", "", concatenate apply(x, markdown));
-    concatenate(pre, replace("\n([^\n])", concatenate("\n", #pre:" ", "\\1"), s)))
+    s := shorten replace("\\A[\n ]+", "", concatenate apply(y, markdown));
+    concatenate(pre, box, replace("\n([^\n])", concatenate("\n", #pre:" ", "\\1"), s)))
 
 -- Description lists
 markdown DL := x -> shorten concatenate(apply(x, markdown));

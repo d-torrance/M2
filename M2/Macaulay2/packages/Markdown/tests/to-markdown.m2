@@ -67,3 +67,8 @@ assert roundTrip "- a\n\n  more\n- b\n"
 assert roundTrip "9. a\n\n   more\n10. b\n\n    more\n"
 assert roundTrip "- a\n  - nested\n\n    para\n- b\n"
 assert roundTrip "- ```\n  code\n\n  more\n  ```\n- b\n"
+-- task lists
+assert roundTrip "- [ ] a\n- [x] b\n"
+assert roundTrip "- [ ] a\n\n- [x] b\n\n  more\n"
+assert roundTrip "1. [x] a\n2. b\n"
+assert roundTrip "- [ ] a\n  - [x] nested\n"
