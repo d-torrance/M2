@@ -135,14 +135,17 @@ markdown STRONG := x -> concatenate("**", children x, "**") -- **asterisks** or 
 markdown DEL    := x -> concatenate("~~", children x, "~~") -- ~~tildes~~
 
 -- Lists
-lvl := -1              -- nesting level
-ctr := new MutableList -- counters for ordered lists, null for unordered
-pushLvl :=  n     -> (lvl = lvl + n; n)
-popLvl  := (n, s) -> (lvl = lvl - n; s)
--- Markdown only puts list items in paragraphs when there are blank lines
--- between them, so add those if any item has a PARA
-listItems := x -> (
+-- the number of the last item written in the current ordered list, or null
+-- if it's unordered or there isn't one
+threadLocal listCounter
+-- write the items of a list with listCounter starting at c
+listItems := (x, c) -> (
+    old := listCounter;
+    listCounter = c;
     items := apply(select(x, y -> not instance(y, Option)), markdown);
+    listCounter = old;
+    -- Markdown only puts list items in paragraphs when there are blank lines
+    -- between them, so add those if any item has a PARA
     if any(x, y -> instance(y, LI) and any(y, z -> instance(z, PARA)))
     then between(newline, toList items) else items)
 markdown OL := x -> (
@@ -153,12 +156,11 @@ markdown OL := x -> (
     -- nothing like the "reversed" and "type" attributes
     if not instance(start, ZZ) or start < 0 or start >= 10^9
     or o#"reversed" =!= null or o#"type" =!= null then return html x;
-    popLvl(pushLvl 1, (ctr#lvl = start - 1;
-	    -- only a list starting at 1 can interrupt a paragraph, so other
-	    -- lists need a blank line to separate them from text before them
-	    shorten concatenate((if start == 1 then 1 else 2):newline,
-		listItems x))))
-markdown UL := x -> popLvl(pushLvl 1, (ctr#lvl = null; shorten concatenate(newline, listItems x)))
+    -- only a list starting at 1 can interrupt a paragraph, so other lists
+    -- need a blank line to separate them from text before them
+    shorten concatenate((if start == 1 then 1 else 2):newline,
+	listItems(x, start - 1)))
+markdown UL := x -> shorten concatenate(newline, listItems(x, null))
 -- a task list item starts with a checkbox, possibly in a paragraph;
 -- returns its "[ ] " or "[x] " and the rest of the item
 taskBox := x -> (
@@ -170,7 +172,8 @@ taskBox := x -> (
     then (if o#"checked" =!= null then "[x] " else "[ ] ", drop(x, 1))
     else ("", x))
 markdown LI := x -> (
-    pre := if ctr#lvl === null then "- " else (ctr#lvl += 1; ctr#lvl | ". ");
+    pre := if listCounter === null then "- "
+    else (listCounter = listCounter + 1; listCounter | ". ");
     (box, y) := taskBox x;
     -- indent every line after the first to the width of the marker so that
     -- later blocks, including nested lists, stay in the list item
@@ -252,9 +255,9 @@ markdown BR := x -> "\\\n"
 -- | zebra stripes | are neat      |    $1 |
 -- the widths and alignments of the columns of the table being written, or
 -- null if its cells shouldn't be padded, and the column of the current cell
-tableWidths := null
-tableAlign  := null
-tableCol    := 0
+threadLocal tableWidths
+threadLocal tableAlign
+threadLocal tableCol
 -- the alignment of a cell from the "text-align" in its style, or null
 cellAlign := y -> (
     for e in toList y do if instance(e, Option) and e#0 === "style"
