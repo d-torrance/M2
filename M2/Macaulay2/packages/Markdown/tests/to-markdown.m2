@@ -122,6 +122,9 @@ assert Equation(toMarkdown UL {LI {"a", DL {DT "b", DD "c"}}},
     "\n- a\n\n  b\n  : c\n")
 assert Equation(toMarkdown DL {DT "a", DT "b", DD "c", DD "d", DT "e", DD "f"},
     "\n\na\nb\n: c\n: d\n\ne\n: f\n")
+-- menus, like net and html
+m := toMarkdown MENU {"Section", TO "fromMarkdown"}
+assert match("\\A\n### Menu\n\n#### Section\n\n- \\[fromMarkdown\\]\\(", m)
 
 -- tables
 assert roundTrip "| a | b |\n| --- | --- |\n| c | d |\n"

@@ -73,7 +73,6 @@ markdown DIV   := x -> (
 
 markdown LABEL :=
 markdown SMALL :=
-markdown MENU  :=
 markdown SUB   :=
 markdown SUP   := html
 
@@ -191,6 +190,7 @@ markdown DT := x -> shorten concatenate oneLineChildren x;
 markdown DD := x -> shorten concatenate(": ", children x)
 
 -- Links
+markdown MENU := x -> markdown redoMENU x
 -- (markdown, TOH) defined in format.m2
 markdown TO     := x -> markdown TO2 x
 markdown TO2    := x -> (
