@@ -17,6 +17,8 @@ later.  It is built for the architecture of the host (x86_64 or aarch64).
 The container image is reused by later builds.  Run `make clean` first to pick
 up new packages from the PPA.
 
+This can also be automated on GitHub using the "Build AppImages" workflow.
+
 # Using the AppImage
 
 ```

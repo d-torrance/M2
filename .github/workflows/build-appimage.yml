@@ -1,0 +1,36 @@
+# This workflow builds AppImages from the Ubuntu 18.04 packages in the Macaulay2
+# PPA.  After a release, wait until those packages have been published for both
+# architectures, and then run it using "workflow dispatch".
+
+name: Build AppImages
+on: workflow_dispatch
+
+jobs:
+  build-appimage:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build AppImage
+        run: |
+          cd M2/BUILD/appimage
+          make appimage
+      - name: Test AppImage
+        run: |
+          cd M2/BUILD/appimage
+          ./Macaulay2-*.AppImage --appimage-extract-and-run -q --silent --stop -e '
+            R = QQ[x]
+            assert(#factor(x^2 - 1) == 2)
+            needsPackage "FourTiTwo"
+            assert(numRows toricMarkov matrix {{1, 1, 1, 1}, {0, 1, 2, 3}} == 3)
+            exit 0'
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.os }}-appimage
+          path: M2/BUILD/appimage/*.AppImage
